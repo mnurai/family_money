@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.3 |
-| **Date** | 2026-11-06 |
+| **Version** | 1.4 |
+| **Date** | 2026-11-30 |
 
 The use case diagram is in [diagrams/use-case-diagram.md](diagrams/use-case-diagram.md).
 
@@ -126,6 +126,7 @@ The use case diagram is in [diagrams/use-case-diagram.md](diagrams/use-case-diag
 - 5c. Date in the future → "Date cannot be later than today. Use a recurring transaction to plan future payments." (BR-09)
 - 5d. Category type does not match transaction type → form only offers matching categories; the API rejects mismatches (BR-03, BR-04).
 - 5e. Child selects an account not shared with them → API returns 403 (BR-10).
+- 5f. Child records an expense that would take this month's spending over the limit the Owner set → "Monthly spending limit exceeded: limit 20 000 ₸, already spent 18 500 ₸" (BR-36). Nothing is saved.
 
 ---
 
