@@ -1,7 +1,7 @@
 // Badge visuals, levels, milestone bars and the watcher that celebrates new badges,
 // levels and milestones (FR-43 – FR-46).
 
-import { useEffect } from 'react';
+import { Fragment, useEffect, type ReactNode } from 'react';
 import {
   CalendarCheck,
   Check,
@@ -9,6 +9,7 @@ import {
   Flag,
   Flame,
   Footprints,
+  HandCoins,
   Lock,
   Medal,
   Mountain,
@@ -21,8 +22,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { api, type Achievement, type AchievementId } from '../api';
+import { t, useI18n } from '../i18n';
 import { formatDate } from '../lib/dates';
-import { goalMilestones, levelOf, nextMilestone, type LevelInfo } from '../lib/achievements';
+import { goalMilestones, levelOf, nextMilestone, REGULAR_TARGET, STREAK_TARGET, TEAM_TARGET, type LevelInfo } from '../lib/achievements';
 import { formatMoney, type Tiyn } from '../lib/money';
 import { useLoad, useMember } from '../state/session';
 import { Progress, useToast } from './ui';
@@ -40,7 +42,36 @@ const ICON: Record<AchievementId, LucideIcon> = {
   HALFWAY: Mountain,
   GOAL_REACHED: Trophy,
   CHALLENGE_CHAMPION: Medal,
+  SAVED_TOGETHER: HandCoins,
 };
+
+// ---------------------------------------------------------------- translated labels (NFR-16)
+// lib/achievements stays pure and English; titles, descriptions and level names are looked up by id here.
+
+/** Level name in the current language, e.g. levelName(3) = "Saver" (FR-45). */
+export function levelName(level: number): string {
+  return t(`levels.${level}`);
+}
+
+/** Badge title in the current language (FR-43). */
+export function badgeTitle(badge: Pick<Achievement, 'id'>): string {
+  return t(`achievements.badge.${badge.id}.title`);
+}
+
+const DESCRIPTION_COUNT: Partial<Record<AchievementId, number>> = { REGULAR: REGULAR_TARGET, ON_A_ROLL: STREAK_TARGET, TEAM_EFFORT: TEAM_TARGET };
+
+/** Badge description in the current language (FR-43). */
+export function badgeDescription(badge: Pick<Achievement, 'id'>): string {
+  return t(`achievements.badge.${badge.id}.description`, { count: DESCRIPTION_COUNT[badge.id] ?? 0 });
+}
+
+/** Puts React nodes into a translated text at its `{name}` placeholders, so word order can differ per language. */
+export function richText(text: string, nodes: Record<string, ReactNode>): ReactNode {
+  return text.split(/(\{\w+\})/).map((part, i) => {
+    const m = /^\{(\w+)\}$/.exec(part);
+    return <Fragment key={i}>{m && m[1] in nodes ? nodes[m[1]] : part}</Fragment>;
+  });
+}
 
 export function BadgeIcon({ badge, size = 'md' }: { badge: Achievement; size?: 'sm' | 'md' }) {
   const Icon = ICON[badge.id];
@@ -57,27 +88,28 @@ export function BadgeIcon({ badge, size = 'md' }: { badge: Achievement; size?: '
 }
 
 export function BadgeCard({ badge }: { badge: Achievement }) {
+  const { t } = useI18n();
   const { current, target } = badge.progress;
   return (
     <div className={`card badge-card ${badge.earned ? 'earned' : ''}`}>
       <BadgeIcon badge={badge} />
       <div className="stack" style={{ gap: 4, flex: 1, minWidth: 0 }}>
         <div className="row-between" style={{ alignItems: 'flex-start' }}>
-          <strong>{badge.title}</strong>
-          <span className={`points-pill ${badge.earned ? 'earned' : ''}`}>+{badge.points} pts</span>
+          <strong>{badgeTitle(badge)}</strong>
+          <span className={`points-pill ${badge.earned ? 'earned' : ''}`}>{t('achievements.plusPoints', { count: badge.points })}</span>
         </div>
-        <span className="muted small">{badge.description}</span>
+        <span className="muted small">{badgeDescription(badge)}</span>
         {badge.earned ? (
-          <span className="small earned-text">Earned{badge.earnedOn ? ` · ${formatDate(badge.earnedOn)}` : ''}</span>
+          <span className="small earned-text">{t('achievements.earned')}{badge.earnedOn ? ` · ${formatDate(badge.earnedOn)}` : ''}</span>
         ) : target > 1 ? (
           <div className="stack" style={{ gap: 4, marginTop: 4 }}>
             <Progress percent={(current * 100) / target} tone="goal" />
             <span className="muted small num">
-              {current} of {target}
+              {t('achievements.progress', { current, target })}
             </span>
           </div>
         ) : (
-          <span className="muted small">Not earned yet</span>
+          <span className="muted small">{t('achievements.notEarned')}</span>
         )}
       </div>
     </div>
@@ -93,36 +125,39 @@ export function useLevel(): LevelInfo | null {
 }
 
 export function LevelChip({ level, dark }: { level: LevelInfo | null; dark?: boolean }) {
+  const { t } = useI18n();
   if (!level) return null;
   return (
-    <span className={`level-chip ${dark ? 'dark' : ''}`} title={`${level.points} points`}>
-      <Star size={12} fill="currentColor" /> Lv {level.level} · {level.name}
+    <span className={`level-chip ${dark ? 'dark' : ''}`} title={t('achievements.points', { count: level.points })}>
+      <Star size={12} fill="currentColor" /> {t('achievements.levelChip', { level: level.level, name: levelName(level.level) })}
     </span>
   );
 }
 
 export function LevelCard({ level, earned, total }: { level: LevelInfo; earned: number; total: number }) {
+  const { t } = useI18n();
   return (
     <div className="card card-pad row trophy-head">
       <span className="trophy-mark level-mark">
         <span className="level-num">{level.level}</span>
-        <span className="level-word">level</span>
+        <span className="level-word">{t('achievements.levelWord')}</span>
       </span>
       <div className="stack" style={{ gap: 8, flex: 1, minWidth: 0 }}>
         <div className="row-between wrap">
-          <strong style={{ fontSize: 18 }}>{level.name}</strong>
+          <strong style={{ fontSize: 18 }}>{levelName(level.level)}</strong>
           <span className="muted small num">
-            {level.points} pts · {earned} of {total} badges
+            {t('achievements.levelSummary', { points: level.points, earned, total })}
           </span>
         </div>
         <Progress percent={level.percent} tone="goal" large />
         <span className="muted small">
           {level.nextAt !== null ? (
-            <>
-              <span className="num">{level.nextAt - level.points}</span> points to level {level.level + 1}, <strong>{level.nextName}</strong>
-            </>
+            richText(t('achievements.toNextLevel', { count: level.nextAt - level.points, level: level.level + 1 }), {
+              points: <span className="num">{level.nextAt - level.points}</span>,
+              name: <strong>{levelName(level.level + 1)}</strong>,
+            })
           ) : (
-            'Top level reached. Well done!'
+            t('achievements.topLevel')
           )}
         </span>
       </div>
@@ -158,13 +193,17 @@ export function MilestoneBar({ saved, target }: { saved: Tiyn; target: Tiyn }) {
 }
 
 export function NextMilestone({ saved, target }: { saved: Tiyn; target: Tiyn }) {
+  const { t } = useI18n();
   const next = nextMilestone(saved, target);
   if (!next) return null;
   return (
     <div className="alert alert-info small" style={{ padding: '8px 12px' }}>
       <Flag size={15} />
       <span>
-        Next milestone: <strong>{next.percent} %</strong>, <span className="num">{formatMoney(next.left)}</span> to go
+        {richText(t('achievements.nextMilestone'), {
+          percent: <strong>{next.percent} %</strong>,
+          left: <span className="num">{formatMoney(next.left)}</span>,
+        })}
       </span>
     </div>
   );
@@ -206,12 +245,12 @@ export function Celebrations() {
         const [badges, goals, challenges] = await Promise.all([api.achievements(), isGrownUp ? api.goals() : Promise.resolve([]), api.challenges()]);
         if (!alive) return;
         const current = new Map<string, string>();
-        for (const b of badges) if (b.earned) current.set(`badge:${b.id}`, `New badge: ${b.title} (+${b.points} pts)`);
+        for (const b of badges) if (b.earned) current.set(`badge:${b.id}`, t('achievements.toast.newBadge', { title: badgeTitle(b), count: b.points }));
         const level = levelOf(badges);
-        for (let l = 2; l <= level.level; l++) current.set(`level:${l}`, `Level up! You are now level ${level.level}, ${level.name}`);
+        for (let l = 2; l <= level.level; l++) current.set(`level:${l}`, t('achievements.toast.levelUp', { level: level.level, name: levelName(level.level) }));
         const progress = (kind: string, id: number, name: string, saved: Tiyn, target: Tiyn) => {
           for (const m of goalMilestones(saved, target)) {
-            if (m.reached) current.set(`${kind}:${id}:${m.percent}`, m.percent === 100 ? `“${name}” reached its target!` : `“${name}” reached ${m.percent} %`);
+            if (m.reached) current.set(`${kind}:${id}:${m.percent}`, m.percent === 100 ? t('achievements.toast.targetReached', { name }) : t('achievements.toast.milestone', { name, percent: m.percent }));
           }
         };
         for (const g of goals) progress('goal', g.goalId, g.name, g.saved, g.targetAmount);
