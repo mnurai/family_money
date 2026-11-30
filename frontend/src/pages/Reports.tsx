@@ -5,6 +5,7 @@ import { ChartPie, Plus } from 'lucide-react';
 import { api, type MonthlySummary } from '../api';
 import { useAddTransaction } from '../components/Layout';
 import { Empty, Money, MonthSwitch, Skeleton } from '../components/ui';
+import { categoryLabel, useI18n } from '../i18n';
 import { currentMonth, formatMonth, monthRange } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { useLoad, useMember } from '../state/session';
@@ -13,6 +14,7 @@ const PALETTE = ['#c4553b', '#27344d', '#d9a35f', '#4f6c9c', '#2e8b57', '#8a3d68
 type Tab = 'summary' | 'category' | 'member';
 
 export function ReportsPage() {
+  const { t } = useI18n();
   const { isChild } = useMember();
   const addTx = useAddTransaction();
   const [month, setMonth] = useState(currentMonth());
@@ -25,22 +27,22 @@ export function ReportsPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Reports</h1>
-          <p>{isChild ? 'Your shared accounts.' : 'Where the money came from and where it went.'} Transfers between accounts are not counted.</p>
+          <h1>{t('nav.reports')}</h1>
+          <p>{isChild ? t('reports.subtitleChild') : t('reports.subtitle')} {t('reports.transfersNote')}</p>
         </div>
         <MonthSwitch month={month} onChange={setMonth} max={currentMonth()} />
       </div>
 
       <div className="segmented" style={{ maxWidth: 420, marginBottom: 16 }}>
-        <button className={tab === 'summary' ? 'on' : ''} onClick={() => setTab('summary')}>Summary</button>
-        <button className={tab === 'category' ? 'on' : ''} onClick={() => setTab('category')}>By category</button>
-        <button className={tab === 'member' ? 'on' : ''} onClick={() => setTab('member')}>By member</button>
+        <button className={tab === 'summary' ? 'on' : ''} onClick={() => setTab('summary')}>{t('reports.tab.summary')}</button>
+        <button className={tab === 'category' ? 'on' : ''} onClick={() => setTab('category')}>{t('reports.tab.category')}</button>
+        <button className={tab === 'member' ? 'on' : ''} onClick={() => setTab('member')}>{t('reports.tab.member')}</button>
       </div>
 
       {loading && !data ? (
         <Skeleton height={260} />
       ) : empty ? (
-        <div className="card"><Empty icon={<ChartPie size={22} />} title="No transactions in this period" text={`Nothing was recorded in ${formatMonth(month)}.`} action={<button className="btn btn-primary" onClick={() => addTx()}><Plus size={16} /> Add transaction</button>} /></div>
+        <div className="card"><Empty icon={<ChartPie size={22} />} title={t('reports.emptyTitle')} text={t('reports.emptyText', { month: formatMonth(month) })} action={<button className="btn btn-primary" onClick={() => addTx()}><Plus size={16} /> {t('shell.addTransaction')}</button>} /></div>
       ) : data && tab === 'summary' ? (
         <Summary data={data} month={month} />
       ) : data && tab === 'category' ? (
@@ -53,22 +55,23 @@ export function ReportsPage() {
 }
 
 function Summary({ data, month }: { data: MonthlySummary; month: string }) {
+  const { t } = useI18n();
   const max = Math.max(1, ...data.daily.flatMap((d) => [d.income, d.expenses]));
   const savingsRate = data.income > 0 ? Math.round((data.net * 100) / data.income) : null;
   return (
     <div className="stack" style={{ gap: 16 }}>
       <div className="grid grid-4">
-        <div className="card stat"><div className="stat-label">Total income</div><div className="stat-value num" style={{ color: 'var(--income)' }}><Money value={data.income} sign /></div></div>
-        <div className="card stat"><div className="stat-label">Total expenses</div><div className="stat-value num"><Money value={-data.expenses} /></div></div>
-        <div className="card stat"><div className="stat-label">Net result</div><div className="stat-value num" style={{ color: data.net >= 0 ? 'var(--income)' : 'var(--expense)' }}><Money value={data.net} sign /></div></div>
-        <div className="card stat"><div className="stat-label">Kept from income</div><div className="stat-value num">{savingsRate === null ? '—' : `${savingsRate} %`}</div></div>
+        <div className="card stat"><div className="stat-label">{t('reports.totalIncome')}</div><div className="stat-value num" style={{ color: 'var(--income)' }}><Money value={data.income} sign /></div></div>
+        <div className="card stat"><div className="stat-label">{t('reports.totalExpenses')}</div><div className="stat-value num"><Money value={-data.expenses} /></div></div>
+        <div className="card stat"><div className="stat-label">{t('reports.netResult')}</div><div className="stat-value num" style={{ color: data.net >= 0 ? 'var(--income)' : 'var(--expense)' }}><Money value={data.net} sign /></div></div>
+        <div className="card stat"><div className="stat-label">{t('reports.keptFromIncome')}</div><div className="stat-value num">{savingsRate === null ? '—' : `${savingsRate} %`}</div></div>
       </div>
 
       <div className="grid grid-main">
         <div className="card">
           <div className="card-head">
-            <h2>Day by day</h2>
-            <div className="legend"><span><i style={{ background: 'var(--income)' }} />Income</span><span><i style={{ background: 'var(--expense)' }} />Expenses</span></div>
+            <h2>{t('reports.dayByDay')}</h2>
+            <div className="legend"><span><i style={{ background: 'var(--income)' }} />{t('reports.income')}</span><span><i style={{ background: 'var(--expense)' }} />{t('reports.expenses')}</span></div>
           </div>
           <div className="card-body">
             <div className="bars">
@@ -85,7 +88,7 @@ function Summary({ data, month }: { data: MonthlySummary; month: string }) {
           </div>
         </div>
         <div className="card">
-          <div className="card-head"><h2>Balances at month end</h2></div>
+          <div className="card-head"><h2>{t('reports.balancesAtMonthEnd')}</h2></div>
           <div className="card-body">
             {data.balances.map((b) => (
               <div key={b.accountId} className="row-between" style={{ padding: '7px 0', borderTop: '1px solid var(--line)' }}>
@@ -93,7 +96,7 @@ function Summary({ data, month }: { data: MonthlySummary; month: string }) {
                 <strong className="num"><Money value={b.balance} /></strong>
               </div>
             ))}
-            <p className="muted small" style={{ marginTop: 8 }}>On {monthRange(month).to}, or today for the current month.</p>
+            <p className="muted small" style={{ marginTop: 8 }}>{t('reports.balancesOn', { date: monthRange(month).to })}</p>
           </div>
         </div>
       </div>
@@ -102,12 +105,13 @@ function Summary({ data, month }: { data: MonthlySummary; month: string }) {
 }
 
 function Donut({ parts }: { parts: { amount: number; color: string }[] }) {
+  const { t } = useI18n();
   const total = parts.reduce((s, p) => s + p.amount, 0) || 1;
   const r = 70;
   const c = 2 * Math.PI * r;
   let offset = 0;
   return (
-    <svg width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Expenses by category">
+    <svg width="200" height="200" viewBox="0 0 200 200" role="img" aria-label={t('reports.donutAria')}>
       <circle cx="100" cy="100" r={r} fill="none" stroke="#eeebe5" strokeWidth="26" />
       {parts.map((p, i) => {
         const len = (p.amount / total) * c;
@@ -120,24 +124,25 @@ function Donut({ parts }: { parts: { amount: number; color: string }[] }) {
 }
 
 function ByCategory({ data }: { data: MonthlySummary }) {
+  const { t } = useI18n();
   const rows = data.byCategory.map((c, i) => ({ ...c, color: PALETTE[i % PALETTE.length] }));
   return (
     <div className="card card-pad">
       {rows.length === 0 ? (
-        <p className="muted">No expenses in this period.</p>
+        <p className="muted">{t('reports.noExpenses')}</p>
       ) : (
         <div className="donut-wrap">
           <div style={{ position: 'relative', width: 200, height: 200 }}>
             <Donut parts={rows} />
             <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center' }}>
-              <div><div className="muted small">Expenses</div><strong className="num" style={{ fontSize: 17 }}><Money value={data.expenses} /></strong></div>
+              <div><div className="muted small">{t('reports.expenses')}</div><strong className="num" style={{ fontSize: 17 }}><Money value={data.expenses} /></strong></div>
             </div>
           </div>
           <div>
             {rows.map((r) => (
               <div key={r.categoryId} className="cat-row">
                 <span className="swatch" style={{ background: r.color }} />
-                <span>{r.name}</span>
+                <span>{categoryLabel(r.name)}</span>
                 <span className="muted num">{Math.round((r.amount * 100) / data.expenses)} %</span>
                 <strong className="num" style={{ textAlign: 'right', minWidth: 110 }}><Money value={r.amount} /></strong>
               </div>
@@ -150,10 +155,11 @@ function ByCategory({ data }: { data: MonthlySummary }) {
 }
 
 function ByMember({ data }: { data: MonthlySummary }) {
+  const { t } = useI18n();
   return (
     <div className="card" style={{ overflowX: 'auto' }}>
       <table className="table">
-        <thead><tr><th>Member</th><th className="r">Income</th><th className="r">Expenses</th><th className="r">Net</th></tr></thead>
+        <thead><tr><th>{t('reports.member')}</th><th className="r">{t('reports.income')}</th><th className="r">{t('reports.expenses')}</th><th className="r">{t('reports.net')}</th></tr></thead>
         <tbody>
           {data.byMember.map((m) => (
             <tr key={m.memberId}>
@@ -165,7 +171,7 @@ function ByMember({ data }: { data: MonthlySummary }) {
           ))}
         </tbody>
       </table>
-      <p className="muted small" style={{ padding: '12px 20px' }}>Grouped by who recorded the transaction.</p>
+      <p className="muted small" style={{ padding: '12px 20px' }}>{t('reports.groupedByRecorder')}</p>
     </div>
   );
 }

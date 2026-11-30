@@ -1,4 +1,5 @@
 // Dates are plain "YYYY-MM-DD" strings (transaction_date is a SQL `date`).
+import { t } from '../i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -32,22 +33,23 @@ export function monthRange(month: string): { from: string; to: string } {
   return { from: `${month}-01`, to: `${month}-${pad(last)}` };
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Month names follow the interface language (NFR-16).
+const monthName = (m: number) => t('date.months').split(',')[m - 1];
+const monthShort = (m: number) => t('date.monthsShort').split(',')[m - 1];
 
 export function formatMonth(month: string): string {
   const [y, m] = month.split('-').map(Number);
-  return `${MONTHS[m - 1]} ${y}`;
+  return t('date.monthYear', { month: monthName(m), year: y });
 }
 
 export function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
-  const t = today();
-  if (iso === t) return 'Today';
+  const now = today();
+  if (iso === now) return t('date.today');
   const yesterday = toIsoDate(new Date(Date.now() - 86_400_000));
-  if (iso === yesterday) return 'Yesterday';
+  if (iso === yesterday) return t('date.yesterday');
   const sameYear = y === new Date().getFullYear();
-  return sameYear ? `${d} ${SHORT[m - 1]}` : `${d} ${SHORT[m - 1]} ${y}`;
+  return sameYear ? t('date.dayMonth', { day: d, month: monthShort(m) }) : t('date.dayMonthYear', { day: d, month: monthShort(m), year: y });
 }
 
 export function addDays(iso: string, days: number): string {

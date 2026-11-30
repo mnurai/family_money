@@ -1,4 +1,4 @@
-
+"""Tests for the Telegram alert bot (big transactions and low balances). Uses SQLite, no Telegram."""
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 

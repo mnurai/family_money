@@ -17,16 +17,17 @@ Team project for the course **Basics of Information Systems**.
 - **Reports**: monthly summary, spending by category and by member, CSV export
 - **Recurring transactions**: salary, rent and regular savings recorded automatically
 - **In-app notifications** and an **audit log** of all changes
+- **Three interface languages**: Kazakh, Russian and English
 
 ## Team
 
 | Member | Role | Main responsibilities |
 |---|---|---|
-| Nuray Mukhambet | Systems Analysis & Requirements | Vision and scope, requirements, use cases, user stories, business rules, data dictionary, diagrams, traceability |
+| Nuray Mukhambet | Systems Analysis & Requirements; Frontend | Vision and scope, requirements, use cases, user stories, business rules, data dictionary, diagrams, traceability; the web app (`frontend/`): all screens, demo API, gamification, Kazakh / Russian / English interface |
 | Nuradin Alinur | Architecture & Security | System architecture, technology stack, authentication, role-based access control |
 | Gulnaz Bekturgan | Data & Database | Database design and implementation (PostgreSQL), migrations, seed data |
 | Daniyarbekov Kairat | Testing, Analytics & Integration | Test cases, automated tests, reports and analytics, integration |
-| Myrzakhanova Aziza | Application & Development | Backend and frontend implementation of the features |
+| Myrzakhanova Aziza | Application & Development | Backend implementation of the features (API) |
 
 ## Documentation
 
@@ -43,6 +44,8 @@ All analysis and requirements documents are in [`docs/`](docs/README.md):
 | [Data Dictionary](docs/07-data-dictionary.md) | Entities, attributes, constraints |
 | [Traceability Matrix](docs/08-traceability-matrix.md) | Requirements → use cases → owners → tests |
 | [Glossary](docs/09-glossary.md) | Domain terms |
+| [Architecture and Security](docs/10-architecture-and-security.md) | Stack, access control, sessions |
+| [Test Plan](docs/11-test-plan-and-test-cases.md) | Test cases and analytics verification |
 | [Diagrams](docs/diagrams/) | Use case, context, DFD, activity, state and ER diagrams |
 
 ## Technology stack
@@ -64,7 +67,7 @@ All analysis and requirements documents are in [`docs/`](docs/README.md):
 git clone <repository-url>
 cd <repository-folder>
 
-pip install -r requirements.txt   # install dependencies
+pip install -r requirements.txt   # install dependencies (Python 3.10 or newer)
 # configure database:    TODO
 # run the application:   TODO
 python -m pytest                  # run tests (from the repository root)

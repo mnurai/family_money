@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.3 |
-| **Date** | 2026-11-13 |
+| **Version** | 1.6 |
+| **Date** | 2026-11-30 |
 
 The matrix links every requirement to the use case and user story it comes from, the business rules and data it depends on, the team member who implements it and the test that verifies it. **Test case IDs are reserved here; the Testing role fills in the test details and the Status column.**
 
@@ -12,11 +12,13 @@ The matrix links every requirement to the use case and user story it comes from,
 
 | Member | Role | Abbreviation in matrix |
 |---|---|---|
-| Nuray Mukhambet | Systems Analysis & Requirements | **SA** |
+| Nuray Mukhambet | Systems Analysis & Requirements; Frontend (web app) | **SA** |
 | Nuradin Alinur | Architecture & Security | **AS** |
 | Gulnaz Bekturgan | Data & Database | **DB** |
 | Daniyarbekov Kairat | Testing, Analytics & Integration | **TI** |
-| Myrzakhanova Aziza | Application & Development | **AD** |
+| Myrzakhanova Aziza | Application & Development (backend) | **AD** |
+
+**Frontend:** Nuray Mukhambet (SA) built the web app in `frontend/`, the screens for every requirement in this matrix. Where "Implemented by" does not name SA, it lists who builds the server side; the screens are always SA (frontend).
 
 ## Functional requirements
 
@@ -60,10 +62,13 @@ The matrix links every requirement to the use case and user story it comes from,
 | FR-37 | Audit log | S | UC-06 | US-11 | BR-27 | AUDIT_LOG | AS, DB | TC-37 | ⬜ |
 | FR-38 | View audit log | C | — | US-26 | BR-27 | AUDIT_LOG | AD | TC-38 | ⬜ |
 | FR-39 | Block / unblock user | S | UC-12 | US-20 | — | USER, AUDIT_LOG | AD, AS | TC-39 | ⬜ |
-| FR-43 | Achievement badges | S | — | US-27 | BR-12, BR-13, BR-29, BR-30 | TRANSACTION, BUDGET, SAVINGS_GOAL | SA (web app), AD | TC-43 | 🟨 |
-| FR-44 | Savings-goal milestones | S | UC-10 | US-27 | BR-25, BR-29, BR-30 | SAVINGS_GOAL, ACCOUNT | SA (web app), AD | TC-44 | 🟨 |
-| FR-45 | Points and levels | S | — | US-28 | BR-29, BR-31 | TRANSACTION, BUDGET, SAVINGS_GOAL | SA (web app), AD | TC-45 | 🟨 |
-| FR-46 | Kids' savings challenge | S | — | US-29 | BR-10, BR-25, BR-32 | SAVINGS_CHALLENGE, ACCOUNT, ACCOUNT_ACCESS, NOTIFICATION | SA (web app), AD, DB | TC-46 | 🟨 |
+| FR-43 | Achievement badges | S | — | US-27 | BR-12, BR-13, BR-29, BR-30 | TRANSACTION, BUDGET, SAVINGS_GOAL | SA (frontend), AD | TC-43 | 🟨 |
+| FR-44 | Savings-goal milestones | S | UC-10 | US-27 | BR-25, BR-29, BR-30 | SAVINGS_GOAL, ACCOUNT | SA (frontend), AD | TC-44 | 🟨 |
+| FR-45 | Points and levels | S | — | US-28 | BR-29, BR-31 | TRANSACTION, BUDGET, SAVINGS_GOAL | SA (frontend), AD | TC-45 | 🟨 |
+| FR-46 | Kids' savings challenge | S | — | US-29 | BR-10, BR-25, BR-32 | SAVINGS_CHALLENGE, ACCOUNT, ACCOUNT_ACCESS, NOTIFICATION | SA (frontend), AD, DB | TC-46 | 🟨 |
+| FR-47 | Goal contributions per member | S | UC-10 | US-30 | BR-07, BR-13, BR-25, BR-33 | SAVINGS_GOAL, TRANSACTION, FAMILY_MEMBER | SA (frontend), AD | TC-47 | 🟨 |
+| FR-48 | Family leaderboard | S | — | US-31 | BR-30, BR-31, BR-34 | FAMILY_MEMBER, TRANSACTION | SA (frontend), AD | TC-48 | 🟨 |
+| FR-49 | Monthly family challenge | S | — | US-32 | BR-12, BR-13, BR-35 | FAMILY_CHALLENGE, TRANSACTION, ACCOUNT, NOTIFICATION | SA (frontend), AD, DB | TC-49 | 🟨 |
 
 ## Non-functional requirements
 
@@ -82,13 +87,13 @@ The matrix links every requirement to the use case and user story it comes from,
 | NFR-11 | < 2 s response | S | TI, DB | Load test with 10 000 transactions | TC-N11 | ⬜ |
 | NFR-12 | 50 concurrent users | C | TI | Load test | TC-N12 | ⬜ |
 | NFR-13 | ≤ 3 screens / 30 s | M | AD, SA | Usability test with 3 users | TC-N13 | ⬜ |
-| NFR-14 | Responsive UI | S | AD | Test at 360 px, 768 px, 1440 px | TC-N14 | ⬜ |
+| NFR-14 | Responsive UI | S | SA (frontend) | Test at 360 px, 768 px, 1440 px | TC-N14 | ⬜ |
 | NFR-15 | Clear error messages | M | AD, SA | Review of all validation messages | TC-N15 | ⬜ |
-| NFR-16 | Languages | S | AD | Manual check | TC-N16 | ⬜ |
+| NFR-16 | Languages | S | SA (frontend) | Manual check | TC-N16 | ⬜ |
 | NFR-17 | Browser support | S | TI | Cross-browser test | TC-N17 | ⬜ |
 | NFR-18 | ≥ 70 % test coverage | S | TI | Coverage report in CI | TC-N18 | ⬜ |
 | NFR-19 | PR review | M | All | GitHub branch protection | TC-N19 | ⬜ |
-| NFR-20 | Money formatting | S | AD | UI check | TC-N20 | ⬜ |
+| NFR-20 | Money formatting | S | SA (frontend), AD | UI check | TC-N20 | ⬜ |
 
 **Status legend:** ⬜ not started · 🟨 in progress · ✅ passed · ❌ failed
 
@@ -97,5 +102,5 @@ The matrix links every requirement to the use case and user story it comes from,
 - Every Must requirement has at least one use case or user story ✅
 - Every use case is linked to at least one requirement ✅
 - FR-36 (email) is Won't in v1 (D-3) and is not traced
-- Every business rule BR-01 – BR-32 is referenced by at least one requirement ✅
+- Every business rule BR-01 – BR-35 is referenced by at least one requirement ✅
 - Every entity in the data dictionary is used by at least one requirement ✅
