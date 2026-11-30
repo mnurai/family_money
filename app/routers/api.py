@@ -1,37 +1,28 @@
-"""API Router: Connects frontend HTTP requests to Auth, Accounts/Counters, and Transactions."""
+"""Accounts and transactions API (US-06, US-08 - US-10, FR-13, BR-10, BR-12, BR-13, NFR-02, NFR-03, NFR-08).
+
+Login, logout and registration are in app/routes_auth.py. Every route here asks the permission
+matrix through require(...); family, member and role always come from the session (Principal),
+never from the request body.
+"""
 from datetime import date
 from decimal import Decimal
 from typing import Optional
+
 from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.models import Transaction
-from app.services.accounts import create_account, get_accounts_and_counters
-from app.services.auth import get_current_user, login_user, register_owner
-from app.services.transactions import record_transaction
+from app.security import Principal, get_db, require
+from app.services import accounts as account_service
+from app.services.transactions import list_transactions, record_transaction, transaction_to_dict
 
 router = APIRouter(prefix="/api/v1")
 
 
-class RegisterRequest(BaseModel):
-    email: str
-    password: str
-    full_name: str
-    family_name: str
-
-
-class LoginRequest(BaseModel):
-    email: str
-    password: str
-
-
 class AccountCreateRequest(BaseModel):
-    name: str
+    name: Optional[str] = None
     type: str
-    initial_balance: Decimal = Decimal("0.00")
+    opening_balance: Decimal = Decimal("0.00")
     credit_limit: Optional[Decimal] = None
 
 
@@ -45,54 +36,32 @@ class TransactionCreateRequest(BaseModel):
     description: Optional[str] = None
 
 
-@router.post("/auth/register", status_code=status.HTTP_201_CREATED)
-def api_register(data: RegisterRequest, db: Session = Depends(get_db)):
-    return register_owner(db, data.email, data.password, data.full_name, data.family_name)
-
-
-@router.post("/auth/login")
-def api_login(data: LoginRequest, db: Session = Depends(get_db)):
-    return login_user(db, data.email, data.password)
+@router.get("/accounts")
+def api_list_accounts_and_counters(principal: Principal = Depends(require("view_accounts")),
+                                   db: Session = Depends(get_db)):
+    """Owner/Adult: all family accounts + counters. Child: shared accounts only, counters null (BR-10, BR-13)."""
+    return account_service.get_accounts_and_counters(db, principal)
 
 
 @router.post("/accounts", status_code=status.HTTP_201_CREATED)
-def api_create_account(
-    data: AccountCreateRequest,
-    db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    return create_account(
-        db=db,
-        family_id=current_user["family_id"],
-        user_id=current_user["user_id"],
-        user_role=current_user["user_role"],
-        name=data.name,
-        acc_type=data.type,
-        initial_balance=data.initial_balance,
-        credit_limit=data.credit_limit,
-    )
-
-
-@router.get("/accounts")
-def api_list_accounts_and_counters(
-    db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    return get_accounts_and_counters(db=db, family_id=current_user["family_id"])
+def api_create_account(data: AccountCreateRequest, principal: Principal = Depends(require("create_account")),
+                       db: Session = Depends(get_db)):
+    return account_service.create_account(
+        db, principal, name=data.name, acc_type=data.type,
+        opening_balance=data.opening_balance, credit_limit=data.credit_limit)
 
 
 @router.post("/transactions", status_code=status.HTTP_201_CREATED)
-def api_create_transaction(
-    data: TransactionCreateRequest,
-    db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    return record_transaction(
+def api_create_transaction(data: TransactionCreateRequest,
+                           principal: Principal = Depends(require("record_income_expense")),
+                           db: Session = Depends(get_db)):
+    # record_transaction itself refuses a TRANSFER from a Child and checks shared accounts (BR-10).
+    tx = record_transaction(
         db=db,
-        family_id=current_user["family_id"],
-        user_id=current_user["user_id"],
-        member_id=current_user["member_id"],
-        user_role=current_user["user_role"],
+        family_id=principal.family_id,
+        user_id=principal.user_id,
+        member_id=principal.member_id,
+        user_role=principal.role,
         tx_type=data.type,
         amount=data.amount,
         source_account_id=data.source_account_id,
@@ -101,20 +70,14 @@ def api_create_transaction(
         tx_date=data.transaction_date,
         description=data.description,
     )
+    return transaction_to_dict(tx)
 
 
 @router.get("/transactions")
-def api_list_transactions(
-    db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    return list(
-        db.scalars(
-            select(Transaction)
-            .where(
-                Transaction.family_id == current_user["family_id"],
-                Transaction.is_deleted.is_(False),
-            )
-            .order_by(Transaction.transaction_date.desc())
-        ).all()
-    )
+def api_list_transactions(principal: Principal = Depends(require("view_accounts")),
+                          db: Session = Depends(get_db)):
+    """Family transactions; a Child sees all transactions on the accounts shared with them (BR-10)."""
+    visible = None
+    if principal.role == "CHILD":
+        visible = {a.account_id for a in account_service.visible_accounts(db, principal)}
+    return list_transactions(db, principal.family_id, principal.role, visible)

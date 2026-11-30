@@ -62,6 +62,9 @@ class Account(Base):
     current_balance: Mapped[Decimal] = mapped_column(Money, nullable=False, default=Decimal("0"))
     credit_limit: Mapped[Optional[Decimal]] = mapped_column(Money)
     is_archived: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Member who created the account (US-06). NOT NULL in the database (V1 migration); optional here
+    # only so older test fixtures that build accounts directly still work.
+    created_by: Mapped[Optional[int]] = mapped_column(ForeignKey("family_members.member_id"))
 
     __table_args__ = (
         UniqueConstraint("family_id", "name", name="uq_family_account_name"),
@@ -147,21 +150,4 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(10), nullable=False)
     old_value: Mapped[Optional[dict]] = mapped_column(JsonValue)
     new_value: Mapped[Optional[dict]] = mapped_column(JsonValue)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
-
-class User(Base):
-    __tablename__ = "users"
-    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
-    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    full_name: Mapped[str] = mapped_column(String(100), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
-
-
-class Family(Base):
-    __tablename__ = "families"
-
-    family_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    name: Mapped[str] = mapped_column(String(100), nullable=False)
-    created_by: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
