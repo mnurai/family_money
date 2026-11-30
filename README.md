@@ -43,6 +43,8 @@ All analysis and requirements documents are in [`docs/`](docs/README.md):
 | [Data Dictionary](docs/07-data-dictionary.md) | Entities, attributes, constraints |
 | [Traceability Matrix](docs/08-traceability-matrix.md) | Requirements → use cases → owners → tests |
 | [Glossary](docs/09-glossary.md) | Domain terms |
+| [Architecture and Security](docs/10-architecture-and-security.md) | Stack, access control, sessions |
+| [Test Plan](docs/11-test-plan-and-test-cases.md) | Test cases and analytics verification |
 | [Diagrams](docs/diagrams/) | Use case, context, DFD, activity, state and ER diagrams |
 
 ## Technology stack
@@ -64,7 +66,7 @@ All analysis and requirements documents are in [`docs/`](docs/README.md):
 git clone <repository-url>
 cd <repository-folder>
 
-pip install -r requirements.txt   # install dependencies
+pip install -r requirements.txt   # install dependencies (Python 3.10 or newer)
 # configure database:    TODO
 # run the application:   TODO
 python -m pytest                  # run tests (from the repository root)
