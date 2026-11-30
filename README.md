@@ -17,12 +17,13 @@ Team project for the course **Basics of Information Systems**.
 - **Reports**: monthly summary, spending by category and by member, CSV export
 - **Recurring transactions**: salary, rent and regular savings recorded automatically
 - **In-app notifications** and an **audit log** of all changes
+- **Three interface languages**: Kazakh, Russian and English
 
 ## Team
 
 | Member | Role | Main responsibilities |
 |---|---|---|
-| Nuray Mukhambet | Systems Analysis & Requirements; Frontend | Vision and scope, requirements, use cases, user stories, business rules, data dictionary, diagrams, traceability; the web app (`frontend/`): all screens, demo API, gamification |
+| Nuray Mukhambet | Systems Analysis & Requirements; Frontend | Vision and scope, requirements, use cases, user stories, business rules, data dictionary, diagrams, traceability; the web app (`frontend/`): all screens, demo API, gamification, Kazakh / Russian / English interface |
 | Nuradin Alinur | Architecture & Security | System architecture, technology stack, authentication, role-based access control |
 | Gulnaz Bekturgan | Data & Database | Database design and implementation (PostgreSQL), migrations, seed data |
 | Daniyarbekov Kairat | Testing, Analytics & Integration | Test cases, automated tests, reports and analytics, integration |
