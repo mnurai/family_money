@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AccountType, MemberRole, TransactionType } from '../api';
+import { translateApiMessage, useI18n } from '../i18n';
 import { formatMonth } from '../lib/dates';
 import { formatMoney, type Tiyn } from '../lib/money';
 
@@ -22,9 +23,6 @@ export function Money({ value, sign, className = '' }: { value: Tiyn; sign?: boo
   return <span className={`num ${className}`}>{formatMoney(value, { sign })}</span>;
 }
 
-export const TYPE_LABEL: Record<TransactionType, string> = { INCOME: 'Income', EXPENSE: 'Expense', TRANSFER: 'Transfer' };
-export const ROLE_LABEL: Record<MemberRole, string> = { OWNER: 'Owner', ADULT: 'Adult', CHILD: 'Child' };
-export const ACCOUNT_LABEL: Record<AccountType, string> = { CASH: 'Cash', BANK_CARD: 'Bank card', SAVINGS: 'Savings', CREDIT_CARD: 'Credit card' };
 
 export function TypeIcon({ type, size = 18 }: { type: TransactionType; size?: number }) {
   const Icon = type === 'INCOME' ? ArrowDownLeft : type === 'EXPENSE' ? ArrowUpRight : ArrowLeftRight;
@@ -54,7 +52,8 @@ export function Avatar({ name, size = '' }: { name: string; size?: '' | 'sm' | '
 }
 
 export function RoleBadge({ role }: { role: MemberRole }) {
-  return <span className={`badge role-${role}`}>{ROLE_LABEL[role]}</span>;
+  const { t } = useI18n();
+  return <span className={`badge role-${role}`}>{t(`role.${role}`)}</span>;
 }
 
 /** UC-07 step 5: green < 80 %, yellow 80–99 %, red ≥ 100 %. */
@@ -81,12 +80,14 @@ export function Empty({ icon, title, text, action }: { icon: ReactNode; title: s
   );
 }
 
+/** API and validation messages arrive in English and are shown in the interface language (NFR-15, NFR-16). */
 export function ErrorAlert({ message }: { message: string | null | undefined }) {
+  useI18n();
   if (!message) return null;
   return (
     <div className="alert alert-error" role="alert">
       <AlertCircle size={16} />
-      <span>{message}</span>
+      <span>{translateApiMessage(message)}</span>
     </div>
   );
 }
@@ -107,6 +108,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 export function Modal({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+  const { t } = useI18n();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
@@ -121,7 +123,7 @@ export function Modal({ title, onClose, children, footer }: { title: string; onC
       <div className="modal" role="dialog" aria-modal aria-label={title}>
         <div className="modal-head">
           <h2>{title}</h2>
-          <button className="icon-btn" style={{ border: 0 }} onClick={onClose} aria-label="Close">
+          <button className="icon-btn" style={{ border: 0 }} onClick={onClose} aria-label={t('common.close')}>
             <X size={18} />
           </button>
         </div>
@@ -133,6 +135,7 @@ export function Modal({ title, onClose, children, footer }: { title: string; onC
 }
 
 export function Confirm({ title, text, confirmLabel, danger, onConfirm, onClose }: { title: string; text: ReactNode; confirmLabel: string; danger?: boolean; onConfirm: () => Promise<void>; onClose: () => void }) {
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
@@ -141,7 +144,7 @@ export function Confirm({ title, text, confirmLabel, danger, onConfirm, onClose 
       onClose={onClose}
       footer={
         <>
-          <button className="btn" onClick={onClose}>Cancel</button>
+          <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
           <button
             className={`btn ${danger ? 'btn-danger-solid' : 'btn-primary'}`}
             disabled={busy}
@@ -168,6 +171,7 @@ export function Confirm({ title, text, confirmLabel, danger, onConfirm, onClose 
 }
 
 export function MonthSwitch({ month, onChange, max }: { month: string; onChange: (m: string) => void; max?: string }) {
+  const { t } = useI18n();
   const [y, m] = month.split('-').map(Number);
   const shift = (delta: number) => {
     const d = new Date(y, m - 1 + delta, 1);
@@ -176,9 +180,9 @@ export function MonthSwitch({ month, onChange, max }: { month: string; onChange:
   const next = shift(1);
   return (
     <div className="month-switch">
-      <button onClick={() => onChange(shift(-1))} aria-label="Previous month"><ChevronLeft size={18} /></button>
+      <button onClick={() => onChange(shift(-1))} aria-label={t('common.prevMonth')}><ChevronLeft size={18} /></button>
       <span>{formatMonth(month)}</span>
-      <button onClick={() => onChange(next)} disabled={!!max && next > max} aria-label="Next month" style={max && next > max ? { opacity: 0.3 } : undefined}>
+      <button onClick={() => onChange(next)} disabled={!!max && next > max} aria-label={t('common.nextMonth')} style={max && next > max ? { opacity: 0.3 } : undefined}>
         <ChevronRight size={18} />
       </button>
     </div>
@@ -193,6 +197,7 @@ type Toast = { id: number; text: string; kind: 'info' | 'error' | 'celebrate' };
 const ToastContext = createContext<(text: string, kind?: ToastKind) => void>(() => {});
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  useI18n();
   const [toasts, setToasts] = useState<Toast[]>([]);
   const push = useCallback((text: string, kind?: ToastKind) => {
     const id = Date.now() + Math.random();
@@ -207,7 +212,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div key={t.id} className={`toast ${t.kind === 'info' ? '' : t.kind}`}>
             {t.kind === 'error' ? <AlertCircle size={16} /> : t.kind === 'celebrate' ? <PartyPopper size={16} /> : <CheckCircle2 size={16} />}
-            {t.text}
+            {translateApiMessage(t.text)}
           </div>
         ))}
       </div>

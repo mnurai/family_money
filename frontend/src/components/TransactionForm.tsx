@@ -5,11 +5,12 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Info } from 'lucide-react';
 import { api, type Account, type Category, type Transaction, type TransactionType } from '../api';
+import { translateApiMessage, useI18n } from '../i18n';
 import { today } from '../lib/dates';
 import { formatMoney, parseAmount, toInputAmount } from '../lib/money';
 import { useMember } from '../state/session';
 import { useRefData } from '../state/refdata';
-import { ErrorAlert, Field, Modal, Skeleton, TYPE_LABEL, useToast } from './ui';
+import { ErrorAlert, Field, Modal, Skeleton, useToast } from './ui';
 
 export interface TxDraft {
   type?: TransactionType;
@@ -21,10 +22,11 @@ export interface TxDraft {
 }
 
 export function TransactionForm({ draft, onClose }: { draft: TxDraft; onClose: () => void }) {
+  const { t } = useI18n();
   const ref = useRefData();
   if (ref.loading) {
     return (
-      <Modal title={draft.tx ? 'Edit transaction' : 'Add transaction'} onClose={onClose}>
+      <Modal title={draft.tx ? t('txform.editTitle') : t('shell.addTransaction')} onClose={onClose}>
         <Skeleton height={44} />
         <Skeleton height={60} />
         <Skeleton height={44} />
@@ -35,6 +37,7 @@ export function TransactionForm({ draft, onClose }: { draft: TxDraft; onClose: (
 }
 
 function TransactionFormInner({ draft, onClose, accounts, categories }: { draft: TxDraft; onClose: () => void; accounts: Account[]; categories: Category[] }) {
+  const { t } = useI18n();
   const { isChild, changed } = useMember();
   const toast = useToast();
   const editing = draft.tx;
@@ -63,13 +66,13 @@ function TransactionFormInner({ draft, onClose, accounts, categories }: { draft:
   );
   const sourceAccount = usable.find((a) => a.accountId === source);
 
-  function changeType(t: TransactionType) {
-    setType(t);
+  function changeType(next: TransactionType) {
+    setType(next);
     setCategoryId('');
     setError(null);
-    if (t === 'TRANSFER' && dest === source) setDest(usable.find((a) => a.accountId !== source)?.accountId ?? '');
-    if (t === 'INCOME' && dest === '') setDest(source);
-    if (t === 'EXPENSE' && source === '') setSource(dest);
+    if (next === 'TRANSFER' && dest === source) setDest(usable.find((a) => a.accountId !== source)?.accountId ?? '');
+    if (next === 'INCOME' && dest === '') setDest(source);
+    if (next === 'EXPENSE' && source === '') setSource(dest);
   }
 
   async function save() {
@@ -105,7 +108,7 @@ function TransactionFormInner({ draft, onClose, accounts, categories }: { draft:
     try {
       if (editing) await api.updateTransaction(editing.transactionId, input);
       else await api.createTransaction(input);
-      toast(editing ? 'Transaction updated' : 'Transaction saved');
+      toast(editing ? t('txform.updated') : t('txform.saved'));
       changed();
       onClose();
     } catch (e) {
@@ -116,21 +119,21 @@ function TransactionFormInner({ draft, onClose, accounts, categories }: { draft:
 
   return (
     <Modal
-      title={editing ? 'Edit transaction' : 'Add transaction'}
+      title={editing ? t('txform.editTitle') : t('shell.addTransaction')}
       onClose={onClose}
       footer={
         <>
-          <button className="btn" onClick={onClose}>Cancel</button>
+          <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
           <button className="btn btn-primary" onClick={save} disabled={busy || usable.length === 0}>
-            {busy ? 'Saving…' : 'Save'}
+            {busy ? t('txform.saving') : t('common.save')}
           </button>
         </>
       }
     >
-      <div className="segmented" role="tablist" aria-label="Transaction type">
-        {types.map((t) => (
-          <button key={t} role="tab" aria-selected={type === t} className={`${type === t ? 'on' : ''} t-${t}`} onClick={() => changeType(t)}>
-            {TYPE_LABEL[t]}
+      <div className="segmented" role="tablist" aria-label={t('txform.typeAria')}>
+        {types.map((x) => (
+          <button key={x} role="tab" aria-selected={type === x} className={`${type === x ? 'on' : ''} t-${x}`} onClick={() => changeType(x)}>
+            {t(`type.${x}`)}
           </button>
         ))}
       </div>
@@ -138,11 +141,11 @@ function TransactionFormInner({ draft, onClose, accounts, categories }: { draft:
       {type === 'TRANSFER' && (
         <div className="alert alert-info">
           <Info size={16} />
-          <span>A transfer moves money between your own accounts. It is not counted as income or spending.</span>
+          <span>{t('txform.transferInfo')}</span>
         </div>
       )}
 
-      <Field label="Amount">
+      <Field label={t('txform.amount')}>
         <div className="input-wrap">
           <input
             className={`input input-amount ${fieldError ? 'invalid' : ''}`}
@@ -159,34 +162,34 @@ function TransactionFormInner({ draft, onClose, accounts, categories }: { draft:
           />
           <span className="suffix">₸</span>
         </div>
-        {fieldError && <span className="error-text">{fieldError}</span>}
+        {fieldError && <span className="error-text">{translateApiMessage(fieldError)}</span>}
       </Field>
 
       {type === 'TRANSFER' ? (
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <div style={{ flex: 1 }}>
-            <AccountSelect label="From account" value={source} onChange={setSource} accounts={usable} />
+            <AccountSelect label={t('txform.fromAccount')} value={source} onChange={setSource} accounts={usable} />
           </div>
           <ArrowRight size={18} className="muted" style={{ marginBottom: 13 }} />
           <div style={{ flex: 1 }}>
-            <AccountSelect label="To account" value={dest} onChange={setDest} accounts={usable} />
+            <AccountSelect label={t('txform.toAccount')} value={dest} onChange={setDest} accounts={usable} />
           </div>
         </div>
       ) : type === 'EXPENSE' ? (
-        <AccountSelect label="Paid from" value={source} onChange={setSource} accounts={usable} />
+        <AccountSelect label={t('txform.paidFrom')} value={source} onChange={setSource} accounts={usable} />
       ) : (
-        <AccountSelect label="Received to" value={dest} onChange={setDest} accounts={usable} />
+        <AccountSelect label={t('txform.receivedTo')} value={dest} onChange={setDest} accounts={usable} />
       )}
       {sourceAccount && type !== 'INCOME' && (
         <p className="muted small" style={{ marginTop: -8 }}>
-          Balance on {sourceAccount.name}: {formatMoney(sourceAccount.balance)}
+          {t('txform.balanceOn', { name: sourceAccount.name, balance: formatMoney(sourceAccount.balance) })}
         </p>
       )}
 
       {type !== 'TRANSFER' && (
-        <Field label="Category">
+        <Field label={t('txform.category')}>
           <select className="select" value={categoryId} onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : '')}>
-            <option value="">Choose a category</option>
+            <option value="">{t('txform.chooseCategory')}</option>
             {matchingCategories.map((c) => (
               <option key={c.categoryId} value={c.categoryId}>
                 {c.parentId ? '— ' : ''}
@@ -198,11 +201,11 @@ function TransactionFormInner({ draft, onClose, accounts, categories }: { draft:
       )}
 
       <div className="grid grid-2" style={{ gap: 12 }}>
-        <Field label="Date">
+        <Field label={t('txform.date')}>
           <input className="input" type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        <Field label="Description" hint="optional">
-          <input className="input" value={description} maxLength={255} placeholder={type === 'TRANSFER' ? 'ATM withdrawal' : 'Magnum'} onChange={(e) => setDescription(e.target.value)} />
+        <Field label={t('txform.description')} hint={t('common.optional')}>
+          <input className="input" value={description} maxLength={255} placeholder={type === 'TRANSFER' ? t('txform.transferPlaceholder') : 'Magnum'} onChange={(e) => setDescription(e.target.value)} />
         </Field>
       </div>
 
@@ -212,10 +215,11 @@ function TransactionFormInner({ draft, onClose, accounts, categories }: { draft:
 }
 
 function AccountSelect({ label, value, onChange, accounts }: { label: string; value: number | ''; onChange: (v: number | '') => void; accounts: { accountId: number; name: string }[] }) {
+  const { t } = useI18n();
   return (
     <Field label={label}>
       <select className="select" value={value} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : '')}>
-        {accounts.length === 0 && <option value="">No accounts yet</option>}
+        {accounts.length === 0 && <option value="">{t('txform.noAccounts')}</option>}
         {accounts.map((a) => (
           <option key={a.accountId} value={a.accountId}>
             {a.name}
