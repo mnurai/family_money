@@ -134,7 +134,7 @@ def test_only_admin_can_block_user_and_create_reset_link():
 
 # --- Child spending limit ---
 
-def test_only_owner_can_manage_child_limit():
+def test_fr50_only_owner_can_manage_child_limit():
     assert can("OWNER", "manage_child_limit") is True
     for role in ("ADULT", "CHILD", "ADMIN", None):
         assert can(role, "manage_child_limit") is False

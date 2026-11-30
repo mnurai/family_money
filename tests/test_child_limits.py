@@ -1,4 +1,4 @@
-"""Tests for the monthly spending limit of a child (FR-13 extension, BR-10, FR-37, NFR-03).
+"""Tests for the monthly spending limit of a child (FR-50, BR-36, US-33, BR-10, FR-37, NFR-03).
 
 A parent (the Owner) sets a monthly limit; the child's expenses of one calendar month may not
 add up to more. The authentication is replaced by a fake `get_current_principal`.
@@ -102,37 +102,37 @@ def set_limit(db, amount, member=CHILD):
 
 # ---- the parent sets, reads and removes the limit ----
 
-def test_owner_sets_a_limit_and_sees_what_is_left(login_as):
+def test_us33_owner_sets_a_limit_and_sees_what_is_left(login_as):
     client = login_as("OWNER")
     response = put_limit(client, "50000")
     assert response.status_code == 200
     assert response.json() == {"monthly_limit": "50000.00", "spent_this_month": "0.00", "remaining": "50000.00"}
 
 
-def test_owner_changes_the_limit(login_as):
+def test_us33_owner_changes_the_limit(login_as):
     client = login_as("OWNER")
     put_limit(client, "50000")
     assert put_limit(client, "30000").json()["monthly_limit"] == "30000.00"
 
 
-def test_child_without_a_limit_shows_no_limit(login_as):
+def test_br36_child_without_a_limit_shows_no_limit(login_as):
     data = login_as("OWNER").get(f"/children/{CHILD}/limit").json()
     assert data["monthly_limit"] is None and data["remaining"] is None
 
 
-def test_owner_removes_the_limit(login_as):
+def test_us33_owner_removes_the_limit(login_as):
     client = login_as("OWNER")
     put_limit(client, "50000")
     assert client.delete(f"/children/{CHILD}/limit").status_code == 204
     assert client.get(f"/children/{CHILD}/limit").json()["monthly_limit"] is None
 
 
-def test_removing_a_limit_that_does_not_exist_is_404(login_as):
+def test_us33_removing_a_limit_that_does_not_exist_is_404(login_as):
     assert login_as("OWNER").delete(f"/children/{CHILD}/limit").status_code == 404
 
 
 @pytest.mark.parametrize("who", ["ADULT", "CHILD", "ADMIN"])
-def test_only_the_owner_may_manage_the_limit(login_as, who):
+def test_fr50_only_the_owner_may_manage_the_limit(login_as, who):
     client = login_as(who)
     assert client.get(f"/children/{CHILD}/limit").status_code == 403
     assert put_limit(client, "50000").status_code == 403
@@ -140,14 +140,14 @@ def test_only_the_owner_may_manage_the_limit(login_as, who):
 
 
 @pytest.mark.parametrize("bad", ["0", "-5", "10.555", "1000000000000"])
-def test_limit_must_be_positive_with_2_decimals_and_not_too_large(login_as, bad):
+def test_br36_limit_must_be_positive_with_2_decimals_and_not_too_large(login_as, bad):
     assert put_limit(login_as("OWNER"), bad).status_code == 400
 
 
-def test_limit_can_only_be_set_for_a_child(login_as):
+def test_us33_limit_can_only_be_set_for_a_child(login_as):
     response = put_limit(login_as("OWNER"), "50000", member=ADULT)
     assert response.status_code == 400
-    assert response.json()["detail"] == "Accounts can only be shared with a Child Member"
+    assert response.json()["detail"] == "Spending limits can be set only for child members"
 
 
 def test_nfr03_other_familys_child_looks_like_not_found(login_as):
@@ -166,17 +166,17 @@ def test_fr37_limit_changes_are_written_to_the_audit_log(login_as, db):
 
 # ---- the limit really stops the child ----
 
-def test_child_can_spend_up_to_the_limit_but_not_more(db):
+def test_br36_child_can_spend_up_to_the_limit_but_not_more(db):
     set_limit(db, 1000)
     spend(db, 600)
     spend(db, 400)  # exactly the limit is allowed
     with pytest.raises(HTTPException) as error:
         spend(db, "0.01")
-    assert error.value.status_code == 403
+    assert error.value.status_code == 400  # a rule failure, like "Not enough money"
     assert error.value.detail == "Monthly spending limit exceeded: limit 1 000 ₸, already spent 1 000 ₸"
 
 
-def test_an_expense_over_the_limit_saves_nothing(db):
+def test_br36_an_expense_over_the_limit_saves_nothing(db):
     set_limit(db, 1000)
     spend(db, 600)
     with pytest.raises(HTTPException):
@@ -185,17 +185,17 @@ def test_an_expense_over_the_limit_saves_nothing(db):
     assert db.get(Account, CASH).current_balance == Decimal("99400")
 
 
-def test_child_without_a_limit_is_not_restricted(db):
+def test_br36_child_without_a_limit_is_not_restricted(db):
     assert spend(db, 50000) is not None
 
 
-def test_the_limit_is_per_calendar_month(db):
+def test_br36_the_limit_is_per_calendar_month(db):
     set_limit(db, 1000)
     spend(db, 900, day=LAST_MONTH)
     assert spend(db, 900) is not None  # this month is still empty
 
 
-def test_deleted_transactions_do_not_count(db):
+def test_br36_deleted_transactions_do_not_count(db):
     set_limit(db, 1000)
     tx = spend(db, 900)
     tx.is_deleted = True
@@ -203,13 +203,13 @@ def test_deleted_transactions_do_not_count(db):
     assert spend(db, 900) is not None
 
 
-def test_only_the_childs_own_expenses_count(db):
+def test_br36_only_the_childs_own_expenses_count(db):
     set_limit(db, 1000)
     spend(db, 5000, member=ADULT, role="ADULT")  # an adult spends from the same account
     assert spend(db, 900) is not None
 
 
-def test_income_does_not_count_and_is_not_blocked(db):
+def test_br36_income_does_not_count_and_is_not_blocked(db):
     set_limit(db, 1000)
     record_transaction(
         db, family_id=FAMILY, user_id=CHILD, member_id=CHILD, user_role="CHILD", tx_type="INCOME",
@@ -219,13 +219,13 @@ def test_income_does_not_count_and_is_not_blocked(db):
     assert spend(db, 900) is not None
 
 
-def test_the_limit_does_not_apply_to_the_owner_or_an_adult(db):
+def test_br36_the_limit_does_not_apply_to_the_owner_or_an_adult(db):
     set_limit(db, 1000)  # a limit exists for the child only
     assert spend(db, 5000, member=OWNER, role="OWNER") is not None
     assert spend(db, 5000, member=ADULT, role="ADULT") is not None
 
 
-def test_status_shows_spent_and_remaining(login_as, db):
+def test_us33_status_shows_spent_and_remaining(login_as, db):
     client = login_as("OWNER")
     put_limit(client, "1000")
     spend(db, 350)
@@ -233,7 +233,7 @@ def test_status_shows_spent_and_remaining(login_as, db):
     assert (data["spent_this_month"], data["remaining"]) == ("350.00", "650.00")
 
 
-def test_removing_the_limit_lets_the_child_spend_again(login_as, db):
+def test_us33_removing_the_limit_lets_the_child_spend_again(login_as, db):
     client = login_as("OWNER")
     put_limit(client, "1000")
     spend(db, 1000)
