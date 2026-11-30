@@ -1,35 +1,59 @@
-# Telegram alert bot
+# Telegram bot
 
-Sends a linked chat two kinds of alerts:
+## What it does
 
-- 💸 a **transaction larger than 50 000 ₸** (income, expense or transfer; transfers are labelled "not spending")
-- ⚠️ an **account below 10 000 ₸** (cash and bank cards; one alert, re-armed when the balance recovers)
+**Menu (private chat, `/panel`):** four buttons
 
-Both limits are settings in `.env`. No new Python packages are needed (standard library + the project's SQLAlchemy).
+| Button | What happens |
+|---|---|
+| 💸 TRANSFER | pick From account → To account → amount (or `/transfer 22 23 75000`) → confirm. Owner and Adult only (BR-10). |
+| 💰 CHECK BALANCE | balances of your accounts. A Child sees only shared accounts and no total (BR-10, BR-13). |
+| 🔐 AUTHORIZE | sign in as a family member with a one-time code: `/authorize CODE`. `/logout` signs out. |
+| ℹ️ INFO | family members and their roles (the Owner also sees who uses Telegram). |
+
+**Alerts (a linked chat gets them):** a transaction over 50 000 ₸, an account below 10 000 ₸.
+Settings: `/alerts` (pause, limits), `/big 75000`, `/low 15000`, `/link CODE`, `/stop`.
+
+**Website:** the owner's **Telegram** page shows everything the bot did (transfers, sign-ins,
+balance checks, alerts), refreshed every 5 seconds.
+
+Money and member screens work only in a **private chat** with the bot. In a group everybody would read them.
+All rules come from the existing code (`record_transaction`, `permissions.can`); the bot never edits a balance itself.
 
 ## Setup
 
-1. In Telegram open **@BotFather**, send `/newbot`, choose a name, copy the token.
-2. `cp .env.example .env`, paste the token (set `DATABASE_URL` to the project's PostgreSQL).
-3. Create a link code for a family (give it only to an Owner or Adult, BR-13):
-   `python -m bot.create_link_code 1`
-4. Start the bot: `python -m bot.main`
-5. In Telegram open your bot (or add it to the family group) and send `/link CODE`.
+1. **@BotFather** → `/newbot` → copy the token.
+2. `.env` in the project root (never commit it): see `.env.example`
+   (`TELEGRAM_BOT_TOKEN`, `DATABASE_URL`, `BOT_API_KEY`, limits).
+3. `pip install -r requirements.txt`
+4. Demo data that matches the website's demo family:
+   ```
+   python -m bot.demo                 # family 5 (Seitkali), members 6-8, accounts 22-26
+   python -m bot.demo codes           # sign-in codes for Aigerim (Owner), Daulet (Adult), Aidar (Child)
+   python -m bot.create_link_code 5   # alert code for a chat
+   ```
+   If you used an older `fbt_bot.db` (family 1), delete that file first: it only holds demo data.
+5. Run the bot:  `python -m bot.main`
+6. Run the website bridge (second terminal):  `uvicorn bot.web:app --port 8001`
+7. Website: copy `frontend/.env.example` to `frontend/.env.local`, set the same key, then
+   `cd frontend && npm run dev`. Log in as **aigerim@mail.kz** (password `demo1234`) → **Telegram** in the menu.
 
-Commands: `/link CODE`, `/stop`, `/help`.
+In Telegram: `/authorize CODE` in a private chat, press the buttons. Make a transfer and watch it appear on the website.
 
-## Try it without the rest of the app
+## Limits you should know
 
-```
-python -m bot.demo          # creates family 1 with two accounts (SQLite)
-python -m bot.create_link_code 1
-python -m bot.main          # in a second terminal; then /link CODE in Telegram
-python -m bot.demo big      # -> big-transaction alert
-python -m bot.demo low      # -> low-balance alert
-```
+- The website still runs on its **in-browser demo data** (no backend yet). The bot works on the **database**.
+  The Telegram page shows what the bot did; a bot transfer does **not** change the balances the
+  website's own screens show. That needs the website switched to the real API (`frontend/src/api/index.ts`).
+- The bridge is protected only by a shared key that sits in browser code. Demo-grade: replace it with the real
+  login/role check (NFR-02, NFR-03) when the backend login exists.
+- Sign-in codes are made with `python -m bot.create_member_code <member_id>`. When the backend has login, the
+  website should show the code to the logged-in user.
+- The display names come from the stand-in table `bot_user_profiles` until a real users table exists.
 
 ## For the team
 
-- The bot reads the same tables as the app and uses `format_money` (NFR-20).
-- It adds 3 small tables (`bot/models.py`): **Gulnaz must add them to the migrations**.
-- Run tests: `python -m pytest test_bot_alerts.py`
+- 8 small tables in `bot/models.py` need migrations (**Gulnaz**): telegram_links, telegram_link_codes,
+  telegram_low_balance_alerts, telegram_settings, telegram_users, telegram_member_codes, telegram_activity,
+  bot_user_profiles.
+- Tests: `python -m pytest tests/test_bot_alerts.py tests/test_bot_panel.py tests/test_bot_menu.py`

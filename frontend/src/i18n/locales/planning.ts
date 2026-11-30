@@ -71,7 +71,7 @@ export default defineMessages({
     'budgets.monthlyLimit': 'Monthly limit',
 
     'goals.title': 'Savings goals',
-    'goals.subtitle': 'Progress is the balance of the linked savings account. Saving is a transfer, not an expense.',
+    'goals.subtitle': 'Progress is the balance of the linked savings account. Anyone in the family can add money with a transfer, so you can save together.',
     'goals.new': 'New goal',
     'goals.emptyTitle': 'No goals yet',
     'goals.emptyText': 'Save towards a trip, a laptop or a rainy-day fund.',
@@ -170,7 +170,7 @@ export default defineMessages({
     'budgets.monthlyLimit': 'Лимит на месяц',
 
     'goals.title': 'Цели накопления',
-    'goals.subtitle': 'Прогресс — это остаток на привязанном накопительном счёте. Откладывание денег — перевод, а не расход.',
+    'goals.subtitle': 'Прогресс — это остаток на привязанном накопительном счёте. Любой член семьи может пополнить его переводом, так что копить можно вместе.',
     'goals.new': 'Новая цель',
     'goals.emptyTitle': 'Целей пока нет',
     'goals.emptyText': 'Копите на поездку, ноутбук или подушку безопасности.',
@@ -264,7 +264,7 @@ export default defineMessages({
     'budgets.monthlyLimit': 'Айлық лимит',
 
     'goals.title': 'Жинақ мақсаттары',
-    'goals.subtitle': 'Прогресс — байланыстырылған жинақ шотының қалдығы. Ақша жинау — шығыс емес, аударым.',
+    'goals.subtitle': 'Прогресс — байланыстырылған жинақ шотының қалдығы. Отбасының кез келген мүшесі оны аударыммен толықтыра алады, сондықтан бірге жинауға болады.',
     'goals.new': 'Жаңа мақсат',
     'goals.emptyTitle': 'Әзірге мақсат жоқ',
     'goals.emptyText': 'Саяхатқа, ноутбукке немесе күтпеген жағдайларға ақша жинаңыз.',

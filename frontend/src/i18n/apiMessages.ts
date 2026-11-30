@@ -72,7 +72,12 @@ const RULES: Rule[] = [
   [/^This child already has an active challenge$/, 'api.challengeExists'],
   [/^The account already has (.+)\. Choose a bigger target\.$/, 'api.challengeTargetLow', ['balance']],
 
+  [/^This month already has a family challenge$/, 'api.familyChallengeExists'],
+  [/^Only an active challenge can be cancelled$/, 'api.onlyActiveCancel'],
+
   // Notifications (FR-35)
+  [/^Family challenge “(.+)” complete! Great teamwork\.$/, 'notif.familyChallengeChild', ['name']],
+  [/^Family challenge “(.+)” complete: together you saved (.+)$/, 'notif.familyChallengeDone', ['name', 'amount']],
   [/^(.+) budget exceeded: (.+) of (.+)$/, 'notif.budget100', ['category', 'spent', 'limit']],
   [/^(.+) budget is (\d+) % used \((.+) of (.+)\)$/, 'notif.budget80', ['category', 'percent', 'spent', 'limit']],
   [/^Goal “(.+)” achieved: (.+) saved$/, 'notif.goalAchieved', ['name', 'amount']],

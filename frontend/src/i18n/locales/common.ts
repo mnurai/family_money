@@ -16,6 +16,7 @@ export default defineMessages({
     'nav.achievements': 'Achievements',
     'nav.family': 'Family',
     'nav.audit': 'Audit log',
+    'nav.telegram': 'Telegram',
     'nav.main': 'Main',
 
     'shell.addTransaction': 'Add transaction',
@@ -99,6 +100,7 @@ export default defineMessages({
     'nav.achievements': 'Достижения',
     'nav.family': 'Семья',
     'nav.audit': 'Журнал аудита',
+    'nav.telegram': 'Telegram',
     'nav.main': 'Главное меню',
 
     'shell.addTransaction': 'Добавить операцию',
@@ -182,6 +184,7 @@ export default defineMessages({
     'nav.achievements': 'Жетістіктер',
     'nav.family': 'Отбасы',
     'nav.audit': 'Аудит журналы',
+    'nav.telegram': 'Telegram',
     'nav.main': 'Басты мәзір',
 
     'shell.addTransaction': 'Операция қосу',

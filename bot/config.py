@@ -22,6 +22,10 @@ BIG_TX_THRESHOLD = Decimal(os.environ.get("BIG_TX_THRESHOLD", "50000"))
 LOW_BALANCE_THRESHOLD = Decimal(os.environ.get("LOW_BALANCE_THRESHOLD", "10000"))
 CHECK_INTERVAL_SECONDS = int(os.environ.get("CHECK_INTERVAL_SECONDS", "60"))
 LINK_CODE_MINUTES = 15
+# Read-only bridge for the website (bot/web.py). The key is a demo-grade shared secret.
+BOT_API_KEY = os.environ.get("BOT_API_KEY", "")
+WEB_ORIGINS = [o.strip() for o in os.environ.get(
+    "WEB_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
 
 
 def bot_token() -> str:

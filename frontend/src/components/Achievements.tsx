@@ -9,6 +9,7 @@ import {
   Flag,
   Flame,
   Footprints,
+  HandCoins,
   Lock,
   Medal,
   Mountain,
@@ -41,6 +42,7 @@ const ICON: Record<AchievementId, LucideIcon> = {
   HALFWAY: Mountain,
   GOAL_REACHED: Trophy,
   CHALLENGE_CHAMPION: Medal,
+  SAVED_TOGETHER: HandCoins,
 };
 
 // ---------------------------------------------------------------- translated labels (NFR-16)
