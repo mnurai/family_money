@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.4 |
-| **Date** | 2026-11-20 |
+| **Version** | 1.5 |
+| **Date** | 2026-11-30 |
 
 ## 1. Introduction
 
@@ -76,6 +76,7 @@ This document lists the functional and non-functional requirements of the Family
 | FR-25 | The system shall show, for each budget, the limit, the amount spent (sum of EXPENSE transactions only), the remaining amount and the percentage used. | M |
 | FR-26 | The system shall notify the Owner and all Adult Members (not Child Members) when a budget reaches 80 % and when it reaches or exceeds 100 %. | S |
 | FR-27 | The system shall allow a budget to be copied to the next month. | C |
+| FR-50 | The system shall allow the Owner to set, change and remove a monthly spending limit for a Child Member, and to see how much the child has spent this month and how much is left. An expense the child records that would take the month's total over the limit is not saved (BR-36). | S |
 
 ### 2.7 Savings goals (GOAL)
 
@@ -178,6 +179,6 @@ Added in v1.3 at the course teacher's request. Badges and milestones are calcula
 | Priority | Functional | Non-functional |
 |---|:-:|:-:|
 | Must | 18 | 8 |
-| Should | 19 | 10 |
+| Should | 23 | 10 |
 | Could | 5 | 2 |
 | Won't | 4 | 0 |
