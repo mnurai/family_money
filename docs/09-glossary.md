@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.1 |
-| **Date** | 2026-11-05 |
+| **Version** | 1.2 |
+| **Date** | 2026-11-30 |
 
 | Term | Definition |
 |---|---|
@@ -15,6 +15,7 @@
 | **Audit log** | Append-only list of who changed what and when. |
 | **Budget** | Monthly spending limit for one expense category. Only expenses count toward it. |
 | **Category** | Label that classifies an income (e.g. Salary) or an expense (e.g. Food). Transfers have no category. |
+| **Child spending limit** | The most a Child Member may spend in one calendar month, set by the Owner. Counts only the expenses the child recorded (BR-36). |
 | **Child Member** | Family member with restricted access: sees and uses only accounts shared with them. |
 | **Expense** | Transaction type `EXPENSE`: money leaves the family to the outside world (shop, landlord, taxi). |
 | **Family** | Group of users who share accounts, budgets and reports. |

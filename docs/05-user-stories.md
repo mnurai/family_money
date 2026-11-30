@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.5 |
-| **Date** | 2026-11-20 |
+| **Version** | 1.6 |
+| **Date** | 2026-11-30 |
 
 Format: *As a ⟨role⟩, I want ⟨goal⟩, so that ⟨benefit⟩.* Acceptance criteria use **Given / When / Then** so that the Testing role can turn them directly into test cases. Each story is also created as a GitHub Issue (see `scripts/create_issues.sh`).
 
@@ -303,14 +303,24 @@ Story points: 1 = a few hours, 2 = about a day, 3 = 2–3 days, 5 = a week.
   5. A Child Member sees the name and percentage only, without amounts, and cannot create or cancel a challenge (403).
   6. A challenge that was not reached by the end of its month is shown as "Not reached".
 
+### US-33 — Monthly spending limit for a child
+*As the family Owner, I want to set how much my child may spend in a month, so that pocket money lasts the whole month.*
+- **Links:** FR-50, BR-36, BR-10, BR-02 · **Priority:** S · **Points:** 2
+- **Acceptance criteria**
+  1. **Given** Aidar has a limit of 20 000 ₸ and has spent 18 500 ₸ this month, **when** he records an expense of 2 000 ₸, **then** it is not saved and he sees "Monthly spending limit exceeded: limit 20 000 ₸, already spent 18 500 ₸".
+  2. An expense of exactly 1 500 ₸ is saved: spending up to the limit is allowed.
+  3. Only expenses Aidar recorded himself in this calendar month count; deleted expenses, income and refunds do not, and expenses a parent records from his pocket-money account do not count either.
+  4. I can see the limit, what Aidar has spent this month and what is left, and I can change or remove the limit; each change appears in the audit log.
+  5. Only the Owner can manage limits; an Adult or Child gets 403. A limit can be set only for a Child Member: "Spending limits can be set only for child members". The limit must be greater than 0: "Limit must be greater than 0".
+
 ## Backlog summary
 
 | Epic | Stories | Total points |
 |---|---|--:|
 | E1 Accounts and family | US-01 – US-07, US-21 – US-23 | 19 |
 | E2 Transactions | US-08 – US-13 | 18 |
-| E3 Budgets and goals | US-14 – US-16, US-24 | 9 |
+| E3 Budgets and goals | US-14 – US-16, US-24, US-33 | 11 |
 | E4 Reports | US-17 – US-19, US-25 | 9 |
 | E5 Administration | US-20, US-26 | 3 |
 | E6 Gamification | US-27 – US-32 | 14 |
-| **Total** | **32** | **72** |
+| **Total** | **33** | **74** |

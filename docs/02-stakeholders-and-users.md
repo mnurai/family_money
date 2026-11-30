@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.4 |
-| **Date** | 2026-11-20 |
+| **Version** | 1.5 |
+| **Date** | 2026-11-30 |
 
 ## 1. Stakeholders
 
@@ -87,6 +87,7 @@ Platform-level role, not part of any family.
 | View family leaderboard (FR-48) | ✅ | ✅ | ✅ | ❌ |
 | Set / cancel the monthly family challenge (FR-49) | ✅ | ✅ | ❌ | ❌ |
 | View the monthly family challenge (FR-49) | ✅ | ✅ | 🔸 name and % only | ❌ |
+| Set / view / remove a child's monthly spending limit (FR-50) | ✅ | ❌ | ❌ | ❌ |
 
 > **For Architecture & Security (Nuradin):** this matrix is the source for role-based access control. Every rule here must be enforced on the server, not only hidden in the UI (see NFR-02).
 
