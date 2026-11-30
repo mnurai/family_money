@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.4 |
-| **Date** | 2026-11-20 |
+| **Version** | 1.5 |
+| **Date** | 2026-11-30 |
 
 Business rules are constraints that the system must always respect, no matter which screen or API is used. Each rule should be enforced in the backend (Application & Development), where possible also as a database constraint (Data & Database), and verified by at least one test case (Testing).
 
@@ -40,6 +40,7 @@ Business rules are constraints that the system must always respect, no matter wh
 | BR-14 | A budget can be set only for an **expense** category, for one calendar month, with a limit > 0. There is at most one budget per category per month per family. | DB (UNIQUE) + APP |
 | BR-15 | Amount spent for a budget = Σ of non-deleted `EXPENSE` transactions in that category **and its subcategories** with a date inside that month. INCOME and TRANSFER never affect budgets. | APP |
 | BR-16 | An alert is generated once when spent ≥ 80 % of the limit and once when spent ≥ 100 %. Budget status is recalculated whenever an expense is created, edited or deleted. If editing brings spending below a threshold, the alert can fire again later. If one expense crosses **both** thresholds at once (e.g. 70 % → 105 %), both are marked as sent but only **one** notification is created: "Budget exceeded" (`BUDGET_100`). | APP |
+| BR-36 | A **child's monthly spending limit** is set by the Owner for one Child Member; a child has at most one limit, and a child without a limit is not restricted. The limit is > 0 with at most 2 decimals (BR-02). Amount spent = Σ of non-deleted `EXPENSE` transactions **recorded by the child** (`created_by` = the child) whose date is in the same calendar month, on any account. Expenses a parent records from an account shared with the child do not count, and `INCOME` (including refunds, BR-28) does not reduce the amount spent. An expense that would make the amount spent greater than the limit is refused; spending exactly up to the limit is allowed. Setting, changing and removing a limit is written to the audit log (`entity_type = CHILD_LIMIT`). | API + DB |
 
 ## 4. Families, members, invitations
 
