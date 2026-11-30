@@ -10,6 +10,7 @@ import {
   LogOut,
   Plus,
   RotateCcw,
+  Send,
   Target,
   Trophy,
   Users,
@@ -45,6 +46,7 @@ export function Layout() {
     { to: '/achievements', label: t('nav.achievements'), icon: Trophy, show: true },
     { to: '/members', label: t('nav.family'), icon: Users, show: true },
     { to: '/audit', label: t('nav.audit'), icon: History, show: isOwner },
+    { to: '/telegram', label: t('nav.telegram'), icon: Send, show: isOwner },
   ].filter((n) => n.show);
   const mobileNav = nav.filter((n) => ['/', '/transactions', '/accounts', isGrownUp ? '/budgets' : '/members', '/reports'].includes(n.to));
   const current = nav.find((n) => (n.to === '/' ? location.pathname === '/' : location.pathname.startsWith(n.to)));

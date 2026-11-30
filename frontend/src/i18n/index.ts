@@ -6,9 +6,10 @@ import common from './locales/common';
 import planning from './locales/planning';
 import reports from './locales/reports';
 import together from './locales/together';
+import telegram from './locales/telegram';
 import tx from './locales/tx';
 
-registerMessages(common, api, auth, tx, planning, reports, together);
+registerMessages(common, api, auth, tx, planning, reports, together, telegram);
 
 if (typeof document !== 'undefined') document.documentElement.lang = getLang();
 

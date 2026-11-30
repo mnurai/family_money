@@ -75,6 +75,11 @@ const RULES: Rule[] = [
   [/^This month already has a family challenge$/, 'api.familyChallengeExists'],
   [/^Only an active challenge can be cancelled$/, 'api.onlyActiveCancel'],
 
+  [/^Cannot reach the bot service at (\S+)\. Start it: (.+)$/, 'api.botUnreachable', ['url', 'command']],
+  [/^The bot service refused the key\. Check VITE_BOT_API_KEY and BOT_API_KEY match\.$/, 'api.botKeyRefused'],
+  [/^BOT_API_KEY is not set for the bot service \(\.env\)\.$/, 'api.botKeyMissing'],
+  [/^The bot service answered (\d+)\.$/, 'api.botStatus', ['status']],
+
   // Notifications (FR-35)
   [/^Family challenge “(.+)” complete! Great teamwork\.$/, 'notif.familyChallengeChild', ['name']],
   [/^Family challenge “(.+)” complete: together you saved (.+)$/, 'notif.familyChallengeDone', ['name', 'amount']],

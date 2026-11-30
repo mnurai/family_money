@@ -5,21 +5,24 @@ import { useEffect, useState } from 'react';
 import { Send } from 'lucide-react';
 import { fetchTelegramActivity, type TelegramEvent } from '../api/telegramFeed';
 import { Empty, ErrorAlert, Skeleton } from '../components/ui';
+import { useI18n } from '../i18n';
 import { useMember } from '../state/session';
 
-const KIND: Record<string, { label: string; tone: string }> = {
-  TRANSFER: { label: 'transfer', tone: 'ok' },
-  TRANSFER_FAILED: { label: 'transfer refused', tone: 'bad' },
-  AUTHORIZE: { label: 'signed in', tone: 'ok' },
-  SIGN_OUT: { label: 'signed out', tone: 'warn' },
-  BALANCE: { label: 'balance check', tone: '' },
-  INFO: { label: 'members', tone: '' },
-  ALERT_BIG: { label: 'big transaction alert', tone: 'warn' },
-  ALERT_LOW: { label: 'low balance alert', tone: 'warn' },
+// Badge colour per bot action; the label is `telegram.kind.<KIND>` (NFR-16).
+const TONE: Record<string, string> = {
+  TRANSFER: 'ok',
+  TRANSFER_FAILED: 'bad',
+  AUTHORIZE: 'ok',
+  SIGN_OUT: 'warn',
+  BALANCE: '',
+  INFO: '',
+  ALERT_BIG: 'warn',
+  ALERT_LOW: 'warn',
 };
 
 export function TelegramPage() {
   const { family } = useMember();
+  const { lang, t } = useI18n();
   const [events, setEvents] = useState<TelegramEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,8 +50,8 @@ export function TelegramPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Telegram bot</h1>
-          <p>What the bot did for your family: transfers, sign-ins, balance checks and alerts. Updates every 5 seconds.</p>
+          <h1>{t('telegram.title')}</h1>
+          <p>{t('telegram.subtitle')}</p>
         </div>
       </div>
       <ErrorAlert message={error} />
@@ -56,16 +59,16 @@ export function TelegramPage() {
         {!events ? (
           <div className="card-body stack"><Skeleton /><Skeleton /><Skeleton /></div>
         ) : events.length === 0 ? (
-          <Empty icon={<Send size={22} />} title="No bot activity yet" text="Open the bot in Telegram and press a button." />
+          <Empty icon={<Send size={22} />} title={t('telegram.emptyTitle')} text={t('telegram.emptyText')} />
         ) : (
           <table className="table">
-            <thead><tr><th>When</th><th>Who</th><th>Action</th><th>What</th></tr></thead>
+            <thead><tr><th>{t('telegram.when')}</th><th>{t('telegram.who')}</th><th>{t('telegram.action')}</th><th>{t('telegram.what')}</th></tr></thead>
             <tbody>
               {events.map((e) => {
-                const kind = KIND[e.kind] ?? { label: e.kind.toLowerCase(), tone: '' };
+                const kind = { label: e.kind in TONE ? t(`telegram.kind.${e.kind}`) : e.kind.toLowerCase(), tone: TONE[e.kind] ?? '' };
                 return (
                   <tr key={e.id}>
-                    <td className="num muted" style={{ whiteSpace: 'nowrap' }}>{new Date(e.createdAt).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+                    <td className="num muted" style={{ whiteSpace: 'nowrap' }}>{new Date(e.createdAt).toLocaleString(lang === 'en' ? [] : lang === 'ru' ? 'ru-RU' : 'kk-KZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>{e.actorName}</td>
                     <td><span className={`badge ${kind.tone}`}>{kind.label}</span></td>
                     <td>{e.summary}</td>
