@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.5 |
-| **Date** | 2026-11-20 |
+| **Version** | 1.6 |
+| **Date** | 2026-11-30 |
 
 The matrix links every requirement to the use case and user story it comes from, the business rules and data it depends on, the team member who implements it and the test that verifies it. **Test case IDs are reserved here; the Testing role fills in the test details and the Status column.**
 
@@ -87,13 +87,13 @@ The matrix links every requirement to the use case and user story it comes from,
 | NFR-11 | < 2 s response | S | TI, DB | Load test with 10 000 transactions | TC-N11 | ⬜ |
 | NFR-12 | 50 concurrent users | C | TI | Load test | TC-N12 | ⬜ |
 | NFR-13 | ≤ 3 screens / 30 s | M | AD, SA | Usability test with 3 users | TC-N13 | ⬜ |
-| NFR-14 | Responsive UI | S | AD | Test at 360 px, 768 px, 1440 px | TC-N14 | ⬜ |
+| NFR-14 | Responsive UI | S | SA (frontend) | Test at 360 px, 768 px, 1440 px | TC-N14 | ⬜ |
 | NFR-15 | Clear error messages | M | AD, SA | Review of all validation messages | TC-N15 | ⬜ |
-| NFR-16 | Languages | S | AD | Manual check | TC-N16 | ⬜ |
+| NFR-16 | Languages | S | SA (frontend) | Manual check | TC-N16 | ⬜ |
 | NFR-17 | Browser support | S | TI | Cross-browser test | TC-N17 | ⬜ |
 | NFR-18 | ≥ 70 % test coverage | S | TI | Coverage report in CI | TC-N18 | ⬜ |
 | NFR-19 | PR review | M | All | GitHub branch protection | TC-N19 | ⬜ |
-| NFR-20 | Money formatting | S | AD | UI check | TC-N20 | ⬜ |
+| NFR-20 | Money formatting | S | SA (frontend), AD | UI check | TC-N20 | ⬜ |
 
 **Status legend:** ⬜ not started · 🟨 in progress · ✅ passed · ❌ failed
 
