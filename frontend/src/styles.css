@@ -441,3 +441,12 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .stars .on { color: #ffd479; }
 .challenge-done { background: #f7eddd; color: #6b4310; }
 @media (max-width: 880px) { .level-chip { height: 26px; padding: 0 8px; font-size: 12px; } }
+
+/* ---------- language switch (NFR-16) ---------- */
+
+.lang-switch { display: inline-flex; gap: 2px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; padding: 2px; }
+.lang-switch button { min-width: 38px; height: 30px; padding: 0 6px; border: 0; background: none; border-radius: 8px; cursor: pointer; font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
+.lang-switch button:hover { background: var(--surface-2); color: var(--ink, inherit); }
+.lang-switch button.active { background: var(--brand); color: var(--brand-ink); }
+.lang-corner { position: fixed; top: 14px; right: 16px; z-index: 5; }
+@media (max-width: 767px) { .topbar .lang-switch button { min-width: 32px; padding: 0 4px; } }
