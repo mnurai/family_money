@@ -21,6 +21,7 @@ This folder contains the systems analysis of the Family Budget Tracker: what the
 | 08 | [Traceability Matrix](08-traceability-matrix.md) | Requirement → use case → story → rule → entity → owner → test |
 | 09 | [Glossary](09-glossary.md) | Definitions of all domain terms |
 | 10 | [Architecture and Security](10-architecture-and-security.md) | Stack, RBAC, sessions, invitation and reset tokens (owner: Nuradin Alinur) |
+| 11 | [Test Plan and Test Cases](11-test-plan-and-test-cases.md) | Test plan, test cases and analytics verification (owner: Daniyarbekov Kairat) |
 
 ## Diagrams
 
