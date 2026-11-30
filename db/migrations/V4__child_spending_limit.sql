@@ -1,4 +1,4 @@
--- Monthly spending limit that a parent sets for a child (one row per child).
+-- Monthly spending limit that the Owner sets for a child, one row per child (FR-50, BR-36).
 -- Apply after V3__align_with_data_dictionary.sql. No row means the child has no limit.
 -- The application checks that the member is a CHILD before saving a limit.
 

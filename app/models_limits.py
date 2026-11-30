@@ -1,7 +1,7 @@
-"""ORM model for the `child_spending_limits` table: the monthly spending limit a parent sets for a child.
+"""ORM model for the `child_spending_limits` table: the monthly spending limit the Owner sets for a child (FR-50, BR-36).
 
 One row per child. No row means no limit. The table is created by
-db/migrations/V2__child_spending_limit.sql.
+db/migrations/V4__child_spending_limit.sql.
 """
 from datetime import datetime
 from decimal import Decimal

@@ -1,10 +1,9 @@
-"""Monthly spending limit for a child, set by a parent.
+"""Monthly spending limit for a child, set by the Owner (FR-50, BR-36, US-33).
 
-Rule (new, to be added to docs/06-business-rules.md): the expenses a child records in one
-calendar month may not add up to more than the limit the Owner set for that child. Only the
-child's own EXPENSE transactions count (not deleted ones, not income). A child with no limit
-is not restricted. The Owner sets, changes and removes the limit; every change is written to
-the audit log (FR-37).
+BR-36: the expenses a child records in one calendar month may not add up to more than the limit
+the Owner set for that child. Only the child's own EXPENSE transactions count (not deleted ones,
+not income or refunds). A child with no limit is not restricted. The Owner sets, changes and
+removes the limit; every change is written to the audit log (FR-37, entity_type CHILD_LIMIT).
 
 check_child_spending_limit() is called by record_transaction() before an expense is saved.
 """
@@ -17,10 +16,12 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import AuditLog, Transaction
+from app.models import AuditLog, FamilyMember, Transaction
 from app.models_limits import ChildSpendingLimit
-from app.services.child_access import _get_child
+from app.services.money import format_money
 from app.services.permissions import can
+
+MSG_LIMIT_ONLY_CHILD = "Spending limits can be set only for child members"  # US-33.5
 
 MAX_LIMIT = Decimal("999999999999.99")
 
@@ -28,6 +29,16 @@ MAX_LIMIT = Decimal("999999999999.99")
 def _check_permission(actor_role: str) -> None:
     if not can(actor_role, "manage_child_limit"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You do not have permission to do this")
+
+
+def _get_child(db: Session, family_id: int, member_id: int) -> FamilyMember:
+    member = db.get(FamilyMember, member_id)
+    # Another family's member looks the same as a missing one (NFR-03).
+    if member is None or member.family_id != family_id or member.removed_at is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found")
+    if member.role != "CHILD":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, MSG_LIMIT_ONLY_CHILD)
+    return member
 
 
 def _validate_limit(value) -> Decimal:
@@ -45,12 +56,13 @@ def _validate_limit(value) -> Decimal:
     return limit
 
 
-def spent_in_month(db: Session, member_id: int, day: date) -> Decimal:
-    """What this member has spent (EXPENSE, not deleted) in the calendar month of `day`."""
+def spent_in_month(db: Session, family_id: int, member_id: int, day: date) -> Decimal:
+    """What this member has spent (EXPENSE, not deleted) in the calendar month of `day` (BR-36)."""
     first = day.replace(day=1)
     last = day.replace(day=calendar.monthrange(day.year, day.month)[1])
     total = db.scalar(
         select(func.coalesce(func.sum(Transaction.amount), 0)).where(
+            Transaction.family_id == family_id,  # NFR-03
             Transaction.created_by == member_id,
             Transaction.type == "EXPENSE",
             Transaction.is_deleted.is_(False),
@@ -106,7 +118,7 @@ def get_limit_status(db: Session, *, family_id: int, actor_role: str, child_memb
     _check_permission(actor_role)
     _get_child(db, family_id, child_member_id)
     today = today or date.today()
-    spent = spent_in_month(db, child_member_id, today)
+    spent = spent_in_month(db, family_id, child_member_id, today)
     row = db.get(ChildSpendingLimit, child_member_id)
     if row is None:
         return {"monthly_limit": None, "spent_this_month": str(spent), "remaining": None}
@@ -117,20 +129,21 @@ def get_limit_status(db: Session, *, family_id: int, actor_role: str, child_memb
     }
 
 
-def check_child_spending_limit(db: Session, member_id: int, amount: Decimal, tx_date: date) -> None:
-    """Refuse an expense that would take the child over the monthly limit. No limit: nothing to check.
+def check_child_spending_limit(db: Session, family_id: int, member_id: int, amount: Decimal, tx_date: date) -> None:
+    """Refuse an expense that would take the child over the monthly limit (BR-36). No limit: nothing to check.
 
     The month is the month of the transaction date. Spending exactly up to the limit is allowed.
+    The limit row is locked first, so two expenses saved at the same moment (for example on two
+    different shared accounts) cannot both pass the check (NFR-09).
     """
-    row = db.get(ChildSpendingLimit, member_id)
+    row = db.get(ChildSpendingLimit, member_id, with_for_update=True)
     if row is None:
         return
-    spent = spent_in_month(db, member_id, tx_date)
+    spent = spent_in_month(db, family_id, member_id, tx_date)
     if spent + amount > row.monthly_limit:
-        # imported here because transactions.py imports this module
-        from app.services.transactions import format_money
+        # 400 like the other rule failures, e.g. "Not enough money" (UC-04 5f)
         raise HTTPException(
-            status.HTTP_403_FORBIDDEN,
+            status.HTTP_400_BAD_REQUEST,
             f"Monthly spending limit exceeded: limit {format_money(row.monthly_limit)}, "
             f"already spent {format_money(spent)}",
         )

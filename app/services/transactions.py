@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Account, AccountAccess, AuditLog, Category, Transaction
 from app.services.child_limits import check_child_spending_limit
+from app.services.money import format_money
 
 TRANSACTION_TYPES = ("INCOME", "EXPENSE", "TRANSFER")  # BR-01
 ROLES = ("OWNER", "ADULT", "CHILD")
@@ -26,14 +27,6 @@ def _bad_request(detail: str) -> HTTPException:
 def _forbidden(detail: str) -> HTTPException:
     return HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
 
-
-def format_money(value: Decimal) -> str:
-    """Format as in the use cases: '25 000 ₸', or '25 000,50 ₸' with kopecks (NFR-20)."""
-    value = value.quantize(Decimal("0.01"))
-    sign = "−" if value < 0 else ""
-    whole, cents = f"{abs(value):.2f}".split(".")
-    whole = f"{int(whole):,}".replace(",", " ")
-    return f"{sign}{whole} ₸" if cents == "00" else f"{sign}{whole},{cents} ₸"
 
 
 def _validate_amount(amount) -> Decimal:
@@ -152,7 +145,7 @@ def record_transaction(
             source_acc = get_account(db, source_account_id, family_id)
             if is_child:
                 _check_child_access(db, member_id, source_acc)
-                check_child_spending_limit(db, member_id, amount, tx_date)  # monthly limit set by a parent
+                check_child_spending_limit(db, family_id, member_id, amount, tx_date)  # FR-50, BR-36
             _check_can_withdraw(source_acc, amount)
 
         # --- US-09: INCOME (BR-03) ---
