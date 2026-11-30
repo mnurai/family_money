@@ -62,7 +62,8 @@ Reference requirement and rule IDs (FR-xx, NFR-xx, BR-xx, US-xx) in code comment
 
 ```bash
 pip install -r requirements.txt   # install dependencies
-# run locally:            TODO (no API entry point yet)
+DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/fbt SESSION_SECRET=<32+ chars> COOKIE_SECURE=0 \
+  uvicorn app.main:app --reload   # run the API locally on http://localhost:8000 (migrated DB needed)
 python -m pytest                  # run tests (from the repository root)
 # run linter/formatter:   TODO
 # apply DB migrations:    TODO

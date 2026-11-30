@@ -62,6 +62,9 @@ class Account(Base):
     current_balance: Mapped[Decimal] = mapped_column(Money, nullable=False, default=Decimal("0"))
     credit_limit: Mapped[Optional[Decimal]] = mapped_column(Money)
     is_archived: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Member who created the account (US-06). NOT NULL in the database (V1 migration); optional here
+    # only so older test fixtures that build accounts directly still work.
+    created_by: Mapped[Optional[int]] = mapped_column(ForeignKey("family_members.member_id"))
 
     __table_args__ = (
         UniqueConstraint("family_id", "name", name="uq_family_account_name"),

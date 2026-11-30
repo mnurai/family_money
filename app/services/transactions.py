@@ -225,3 +225,37 @@ def record_transaction(
 
     db.refresh(tx)
     return tx
+
+
+def transaction_to_dict(tx: Transaction) -> dict:
+    """JSON-safe view of a transaction; money as a string, never a float (NFR-08)."""
+    return {
+        "transaction_id": tx.transaction_id,
+        "type": tx.type,
+        "amount": str(Decimal(tx.amount).quantize(Decimal("0.01"))),
+        "source_account_id": tx.source_account_id,
+        "destination_account_id": tx.destination_account_id,
+        "category_id": tx.category_id,
+        "transaction_date": tx.transaction_date.isoformat(),
+        "description": tx.description,
+        "created_by": tx.created_by,
+        "created_at": tx.created_at.isoformat() if tx.created_at else None,
+    }
+
+
+def list_transactions(db: Session, family_id: int, role: str, visible_account_ids: Optional[set] = None) -> list:
+    """Live (not soft-deleted) transactions of one family, newest first (NFR-03, BR-11).
+
+    A Child sees only transactions on accounts shared with them, but all of them, including ones
+    recorded by other members, so the list adds up to the balance (BR-10). Pass those account ids
+    as `visible_account_ids`.
+    """
+    query = select(Transaction).where(Transaction.family_id == family_id, Transaction.is_deleted.is_(False))
+    if role == "CHILD":
+        ids = visible_account_ids or set()
+        if not ids:
+            return []
+        query = query.where(
+            Transaction.source_account_id.in_(ids) | Transaction.destination_account_id.in_(ids))
+    query = query.order_by(Transaction.transaction_date.desc(), Transaction.transaction_id.desc())
+    return [transaction_to_dict(tx) for tx in db.scalars(query).all()]
