@@ -1,7 +1,7 @@
 # Family Budget Tracker — Analysis & Requirements
 
 **Author:** Nuray Mukhambet — Systems Analysis & Requirements
-**Course:** Basics of Information Systems · **Version:** 1.8 · **Date:** 2026-11-30
+**Course:** Basics of Information Systems · **Version:** 1.9 · **Date:** 2026-11-30
 
 This folder contains the systems analysis of the Family Budget Tracker: what the system must do, for whom, under which rules, and with which data. All other parts of the project (architecture, database, application, tests) are built from these documents.
 
@@ -13,11 +13,11 @@ This folder contains the systems analysis of the Family Budget Tracker: what the
 |---|---|---|
 | 01 | [Vision and Scope](01-vision-and-scope.md) | Problem, goals, scope, transaction types, assumptions, resolved decisions D-1 – D-4 |
 | 02 | [Stakeholders and Users](02-stakeholders-and-users.md) | Roles, permission matrix, personas |
-| 03 | [Requirements Specification](03-requirements.md) | 42 functional (+ 4 Won't) and 20 non-functional requirements with MoSCoW priorities |
+| 03 | [Requirements Specification](03-requirements.md) | 46 functional (+ 4 Won't) and 20 non-functional requirements with MoSCoW priorities |
 | 04 | [Use Cases](04-use-cases.md) | 12 use cases with main and alternative flows |
-| 05 | [User Stories](05-user-stories.md) | 29 user stories with Given/When/Then acceptance criteria |
-| 06 | [Business Rules](06-business-rules.md) | 32 rules + worked numeric example |
-| 07 | [Data Dictionary](07-data-dictionary.md) | 14 entities, attributes, constraints, enums, sample data |
+| 05 | [User Stories](05-user-stories.md) | 33 user stories with Given/When/Then acceptance criteria |
+| 06 | [Business Rules](06-business-rules.md) | 36 rules + worked numeric example |
+| 07 | [Data Dictionary](07-data-dictionary.md) | 16 entities, attributes, constraints, enums, sample data |
 | 08 | [Traceability Matrix](08-traceability-matrix.md) | Requirement → use case → story → rule → entity → owner → test |
 | 09 | [Glossary](09-glossary.md) | Definitions of all domain terms |
 | 10 | [Architecture and Security](10-architecture-and-security.md) | Stack, RBAC, sessions, invitation and reset tokens (owner: Nuradin Alinur) |
@@ -60,3 +60,4 @@ GitHub renders these automatically (Mermaid).
 | 1.6 | 2026-11-20 | Nuray Mukhambet | Team roles: Nuray Mukhambet also owns the frontend (web app in `frontend/`); Application & Development is the backend. Doc 08 → v1.4 (team roles, "SA (frontend)"), doc 10 §1 and §6 frontend stack confirmed (React + TypeScript + Vite) |
 | 1.7 | 2026-11-20 | Nuray Mukhambet | Gamification, part 2: savings goals shared by several members with each member's contribution (FR-47, BR-33), family leaderboard visible to every member (FR-48, BR-34) and a monthly family savings challenge with the family badge "Saved together" (FR-49, BR-35); stories US-30 – US-32; new entity FAMILY_CHALLENGE (doc 07, ERD); permission-matrix rows. Docs 02, 03, 06, 07 → v1.4; docs 05, 08 → v1.5 |
 | 1.8 | 2026-11-30 | Nuray Mukhambet | Web app in Kazakh, Russian and English (NFR-16, Could part done): language switch, translated error messages and notifications, system categories and dates; money format unchanged (NFR-20). Doc 08 → v1.6: NFR-14, NFR-16 and NFR-20 implemented by SA (frontend); NFR-20 also AD for server-side texts |
+| 1.9 | 2026-11-30 | Nuray Mukhambet | Child monthly spending limit (PR #15): FR-50, BR-36, US-33, UC-04 alternative flow 5f with the error message, permission-matrix row (Owner only), new entity CHILD_SPENDING_LIMIT (doc 07, ERD) and audit entity type `CHILD_LIMIT`, traceability row TC-50, glossary term. Fixed the counts in doc 03 §4 and in this index (they were not updated for gamification). Decisions: Owner only; only expenses the child recorded count; income and refunds do not reduce the amount spent. Docs 02, 03, 06, 07 → v1.5; 04 → v1.4; 05 → v1.6; 08 → v1.7; 09 → v1.2 |

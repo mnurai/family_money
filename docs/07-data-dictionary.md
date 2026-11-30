@@ -4,8 +4,8 @@
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
 | **Handed over to** | Gulnaz Bekturgan — Data & Database (physical design, SQL schema) |
-| **Version** | 1.4 |
-| **Date** | 2026-11-20 |
+| **Version** | 1.5 |
+| **Date** | 2026-11-30 |
 
 This is the **logical** data model derived from the requirements. The database engine is **PostgreSQL** (decision D-4), so types are given as PostgreSQL types. Data & Database decides the remaining physical details (indexes, naming, migrations). The ER diagram is in [diagrams/erd.md](diagrams/erd.md).
 
@@ -25,6 +25,7 @@ This is the **logical** data model derived from the requirements. The database e
 | INVITATION | Pending invitation to join a family | FR-06, FR-07 |
 | ACCOUNT | A place where money is kept (cash, card, savings, credit) | FR-10 – FR-13 |
 | ACCOUNT_ACCESS | Which accounts are shared with which Child Member | FR-13 |
+| CHILD_SPENDING_LIMIT | The monthly spending limit the Owner set for one Child Member | FR-50 |
 | CATEGORY | Classification of income or expenses | FR-14, FR-15 |
 | TRANSACTION | Any money movement: INCOME, EXPENSE or TRANSFER | FR-16 – FR-21 |
 | RECURRING_RULE | Template that creates transactions on a schedule | FR-22, FR-23 |
@@ -123,6 +124,16 @@ This is the **logical** data model derived from the requirements. The database e
 | account_id | integer | PK, FK → ACCOUNT | |
 | member_id | integer | PK, FK → FAMILY_MEMBER | Child who can see/use the account |
 | granted_at | timestamptz | NN | |
+
+## CHILD_SPENDING_LIMIT
+
+Added in v1.5 (FR-50, BR-36). Table `child_spending_limits`, migration V4. One row per child; no row means no limit. The amount spent is derived from TRANSACTION (BR-36), so it is not stored.
+
+| Attribute | Type | Constraints | Description |
+|---|---|---|---|
+| member_id | integer | PK, FK → FAMILY_MEMBER (ON DELETE CASCADE) | Must have role CHILD (checked by the application) |
+| monthly_limit | numeric(14,2) | NN, CHECK > 0 | |
+| updated_at | timestamptz | NN, default now() | Updated by trigger |
 
 ## CATEGORY
 
@@ -275,7 +286,7 @@ Completing a family challenge sends a `GOAL_ACHIEVED` notification to every memb
 | log_id | bigint | PK | |
 | family_id | integer? | FK → FAMILY | NULL for platform actions (block user) |
 | actor_user_id | integer | FK → USER, NN | Who did it |
-| entity_type | varchar(30) | NN | `TRANSACTION`, `ACCOUNT`, `BUDGET`, `FAMILY_MEMBER`, `USER` |
+| entity_type | varchar(30) | NN | `TRANSACTION`, `ACCOUNT`, `BUDGET`, `FAMILY_MEMBER`, `USER`, `CHILD_LIMIT` |
 | entity_id | integer | NN | |
 | action | audit_action | NN | |
 | old_value | jsonb? | | State before |
