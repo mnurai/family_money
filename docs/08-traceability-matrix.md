@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.6 |
+| **Version** | 1.7 |
 | **Date** | 2026-11-30 |
 
 The matrix links every requirement to the use case and user story it comes from, the business rules and data it depends on, the team member who implements it and the test that verifies it. **Test case IDs are reserved here; the Testing role fills in the test details and the Status column.**
@@ -51,6 +51,7 @@ The matrix links every requirement to the use case and user story it comes from,
 | FR-25 | Budget progress | M | UC-07 | US-14 | BR-15 | BUDGET, TRANSACTION | AD, DB | TC-25 | ⬜ |
 | FR-26 | Budget alerts | S | UC-08 | US-15 | BR-16 | BUDGET, NOTIFICATION | AD | TC-26 | ⬜ |
 | FR-27 | Copy budget to next month | C | UC-07 | US-24 | BR-14 | BUDGET | AD | TC-27 | ⬜ |
+| FR-50 | Child monthly spending limit | S | UC-04 | US-33 | BR-02, BR-10, BR-36 | CHILD_SPENDING_LIMIT, TRANSACTION, FAMILY_MEMBER, AUDIT_LOG | AS, AD, DB | TC-50 | 🟨 |
 | FR-28 | Create savings goal | S | UC-10 | US-16 | BR-25 | SAVINGS_GOAL | AD | TC-28 | ⬜ |
 | FR-29 | Goal progress | S | UC-10 | US-16 | BR-25 | SAVINGS_GOAL, ACCOUNT | AD | TC-29 | ⬜ |
 | FR-30 | Monthly summary | M | UC-09 | US-17 | BR-12, BR-13 | TRANSACTION, ACCOUNT | AD, TI | TC-30 | ⬜ |
@@ -102,5 +103,5 @@ The matrix links every requirement to the use case and user story it comes from,
 - Every Must requirement has at least one use case or user story ✅
 - Every use case is linked to at least one requirement ✅
 - FR-36 (email) is Won't in v1 (D-3) and is not traced
-- Every business rule BR-01 – BR-35 is referenced by at least one requirement ✅
+- Every business rule BR-01 – BR-36 is referenced by at least one requirement ✅
 - Every entity in the data dictionary is used by at least one requirement ✅

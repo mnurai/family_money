@@ -29,6 +29,7 @@ erDiagram
     FAMILY ||--o{ FAMILY_CHALLENGE : "takes on (monthly)"
     ACCOUNT ||--o{ ACCOUNT_ACCESS : "shared via"
     FAMILY_MEMBER ||--o{ ACCOUNT_ACCESS : "gets"
+    FAMILY_MEMBER ||--o| CHILD_SPENDING_LIMIT : "limited by (child)"
     FAMILY_MEMBER ||--o{ TRANSACTION : "records"
     FAMILY_MEMBER ||--o{ NOTIFICATION : "receives"
     RECURRING_RULE |o--o{ TRANSACTION : "generates"
@@ -73,6 +74,11 @@ erDiagram
     ACCOUNT_ACCESS {
         int account_id PK, FK
         int member_id PK, FK
+    }
+    CHILD_SPENDING_LIMIT {
+        int member_id PK, FK
+        decimal monthly_limit
+        datetime updated_at
     }
     CATEGORY {
         int category_id PK
