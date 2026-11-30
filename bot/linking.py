@@ -9,6 +9,7 @@ from app.models import utcnow
 from bot.alerts import current_max_tx_id
 from bot.config import LINK_CODE_MINUTES
 from bot.models import TelegramLink, TelegramLinkCode
+from bot.settings import delete_settings
 
 
 def _hash(code: str) -> str:
@@ -54,4 +55,5 @@ def unlink_chat(db: Session, chat_id: int) -> str:
         return "This chat is not linked."
     db.delete(link)
     db.commit()
+    delete_settings(db, chat_id)
     return "Unlinked. You will not get alerts any more."

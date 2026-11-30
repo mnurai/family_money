@@ -1,12 +1,16 @@
 // FR-43, FR-45: achievement badges, points and levels. Personal badges for everyone, family badges for Owner and Adults (BR-30).
+// FR-48, FR-49: the family leaderboard and the monthly family challenge.
 
 import { api } from '../api';
-import { BadgeCard, LevelCard } from '../components/Achievements';
+import { BadgeCard, LevelCard, levelName } from '../components/Achievements';
+import { FamilyChallengeSection, Leaderboard } from '../components/SaveTogether';
 import { ErrorAlert, Skeleton } from '../components/ui';
+import { useI18n } from '../i18n';
 import { levelOf, LEVELS } from '../lib/achievements';
 import { useLoad, useMember } from '../state/session';
 
 export function AchievementsPage() {
+  const { t } = useI18n();
   const { isGrownUp } = useMember();
   const { data, error } = useLoad(() => api.achievements());
 
@@ -19,8 +23,8 @@ export function AchievementsPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Achievements</h1>
-          <p>Badges for good money habits give points, and points raise your level. They come from what you already record.</p>
+          <h1>{t('nav.achievements')}</h1>
+          <p>{t('achievements.subtitle')}</p>
         </div>
       </div>
 
@@ -34,14 +38,19 @@ export function AchievementsPage() {
           <div className="level-ladder">
             {LEVELS.map((l) => (
               <span key={l.level} className={levelOf(data).level >= l.level ? 'on' : ''}>
-                <strong>{l.level}</strong> {l.name} <em className="num">{l.from} pts</em>
+                <strong>{l.level}</strong> {levelName(l.level)} <em className="num">{t('achievements.pointsShort', { count: l.from })}</em>
               </span>
             ))}
           </div>
 
+          <div className="grid grid-2 align-start">
+            <FamilyChallengeSection />
+            <Leaderboard />
+          </div>
+
           <section>
             <div className="section-head">
-              <h2>My badges</h2>
+              <h2>{t('achievements.myBadges')}</h2>
             </div>
             <div className="grid grid-2">
               {personal.map((b) => (
@@ -53,7 +62,7 @@ export function AchievementsPage() {
           {isGrownUp && (
             <section>
               <div className="section-head">
-                <h2>Family badges</h2>
+                <h2>{t('achievements.familyBadges')}</h2>
               </div>
               <div className="grid grid-2">
                 {family.map((b) => (

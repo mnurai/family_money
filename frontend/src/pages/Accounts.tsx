@@ -5,12 +5,14 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Archive, ArrowLeftRight, MoreHorizontal, Pencil, Plus, Share2, Wallet } from 'lucide-react';
 import { api, type Account, type AccountType } from '../api';
 import { useAddTransaction } from '../components/Layout';
-import { AccountIcon, ACCOUNT_LABEL, Avatar, Empty, ErrorAlert, Field, Modal, Money, Progress, Skeleton, useToast } from '../components/ui';
+import { AccountIcon, Avatar, Empty, ErrorAlert, Field, Modal, Money, Progress, Skeleton, useToast } from '../components/ui';
 import { formatMoney, parseAmount, parseSignedAmount, toInputAmount } from '../lib/money';
 import { useMember } from '../state/session';
 import { useRefData } from '../state/refdata';
+import { translateApiMessage, useI18n } from '../i18n';
 
 export function AccountsPage() {
+  const { t } = useI18n();
   const { isGrownUp, isOwner, isChild } = useMember();
   const refData = useRefData();
   const addTx = useAddTransaction();
@@ -29,18 +31,18 @@ export function AccountsPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Accounts</h1>
-          <p>{isChild ? 'Accounts your parents shared with you.' : 'Where the family’s money is kept.'}</p>
+          <h1>{t('nav.accounts')}</h1>
+          <p>{isChild ? t('accounts.subtitleChild') : t('accounts.subtitle')}</p>
         </div>
         <div className="row">
           {archived.length > 0 && (
             <button className={`chip ${showArchived ? 'on' : ''}`} onClick={() => setShowArchived((v) => !v)}>
-              Archived ({archived.length})
+              {t('accounts.archivedCount', { count: archived.length })}
             </button>
           )}
           {isGrownUp && (
             <button className="btn btn-primary" onClick={() => setAdding(true)}>
-              <Plus size={16} /> Add account
+              <Plus size={16} /> {t('accounts.add')}
             </button>
           )}
         </div>
@@ -50,7 +52,7 @@ export function AccountsPage() {
         <div className="grid grid-3"><Skeleton height={180} /><Skeleton height={180} /><Skeleton height={180} /></div>
       ) : list.length === 0 ? (
         <div className="card">
-          <Empty icon={<Wallet size={22} />} title={showArchived ? 'No archived accounts' : 'No accounts yet'} text={isChild ? 'Ask a parent to share an account with you.' : 'Add a bank card, cash, savings or a credit card. Balances are calculated from the transactions.'} action={isGrownUp && !showArchived && <button className="btn btn-primary" onClick={() => setAdding(true)}>Add account</button>} />
+          <Empty icon={<Wallet size={22} />} title={showArchived ? t('accounts.emptyArchived') : t('accounts.empty')} text={isChild ? t('accounts.emptyChild') : t('accounts.emptyText')} action={isGrownUp && !showArchived && <button className="btn btn-primary" onClick={() => setAdding(true)}>{t('accounts.add')}</button>} />
         </div>
       ) : (
         <div className="grid grid-3">
@@ -72,7 +74,7 @@ export function AccountsPage() {
 
       {isGrownUp && active.length > 0 && (
         <p className="muted small" style={{ marginTop: 16 }}>
-          Balance = opening balance + money in − money out. Cash, card and savings accounts cannot go below 0; a credit card can go down to its limit.
+          {t('accounts.balanceHint')}
         </p>
       )}
 
@@ -85,6 +87,7 @@ export function AccountsPage() {
 }
 
 function AccountCard({ account: a, childNames, actions }: { account: Account; childNames: string[]; actions: Record<'transfer' | 'edit' | 'share' | 'archive', (() => void) | undefined> }) {
+  const { t } = useI18n();
   const [menu, setMenu] = useState(false);
   const isCredit = a.type === 'CREDIT_CARD';
   const used = isCredit && a.creditLimit ? Math.max(0, -a.balance) : 0;
@@ -96,20 +99,20 @@ function AccountCard({ account: a, childNames, actions }: { account: Account; ch
         <AccountIcon type={a.type} />
         <div className="row" style={{ gap: 4, position: 'relative' }}>
           {actions.transfer && (
-            <button className="btn btn-ghost btn-sm" onClick={actions.transfer} title="Transfer from this account">
-              <ArrowLeftRight size={14} /> Transfer
+            <button className="btn btn-ghost btn-sm" onClick={actions.transfer} title={t('accounts.transferFrom')}>
+              <ArrowLeftRight size={14} /> {t('accounts.transfer')}
             </button>
           )}
           {hasMenu && (
             <>
-              <button className="icon-btn" style={{ width: 32, height: 32, border: 0 }} onClick={() => setMenu((m) => !m)} aria-label={`${a.name} actions`}>
+              <button className="icon-btn" style={{ width: 32, height: 32, border: 0 }} onClick={() => setMenu((m) => !m)} aria-label={t('accounts.actionsAria', { name: a.name })}>
                 <MoreHorizontal size={16} />
               </button>
               {menu && (
                 <div className="menu" style={{ top: 36, bottom: 'auto', left: 'auto', right: 0, width: 200 }} onMouseLeave={() => setMenu(false)}>
-                  {actions.edit && <button onClick={() => { setMenu(false); actions.edit!(); }}><Pencil size={15} /> Edit</button>}
-                  {actions.share && <button onClick={() => { setMenu(false); actions.share!(); }}><Share2 size={15} /> Share with a child</button>}
-                  {actions.archive && <button onClick={() => { setMenu(false); actions.archive!(); }} style={{ color: 'var(--danger)' }}><Archive size={15} /> Archive</button>}
+                  {actions.edit && <button onClick={() => { setMenu(false); actions.edit!(); }}><Pencil size={15} /> {t('common.edit')}</button>}
+                  {actions.share && <button onClick={() => { setMenu(false); actions.share!(); }}><Share2 size={15} /> {t('accounts.shareWithChild')}</button>}
+                  {actions.archive && <button onClick={() => { setMenu(false); actions.archive!(); }} style={{ color: 'var(--danger)' }}><Archive size={15} /> {t('accounts.archive')}</button>}
                 </div>
               )}
             </>
@@ -123,23 +126,30 @@ function AccountCard({ account: a, childNames, actions }: { account: Account; ch
       {isCredit && a.creditLimit !== null && (
         <div className="stack" style={{ gap: 6 }}>
           <Progress percent={a.creditLimit ? (used * 100) / a.creditLimit : 0} tone={used > a.creditLimit * 0.8 ? 'warn' : ''} />
-          <span className="muted small num">Available {formatMoney(a.creditLimit + a.balance)} of {formatMoney(a.creditLimit)}</span>
+          <span className="muted small num">{t('accounts.available', { available: formatMoney(a.creditLimit + a.balance), limit: formatMoney(a.creditLimit) })}</span>
         </div>
       )}
       <div className="row-between" style={{ marginTop: 'auto' }}>
-        <span className="badge">{a.isArchived ? 'Archived' : ACCOUNT_LABEL[a.type]}</span>
+        <span className="badge">{a.isArchived ? t('accounts.archived') : t(`accountType.${a.type}`)}</span>
         <div className="row" style={{ gap: 6 }}>
-          {childNames.map((n) => <span key={n} title={`Shared with ${n}`}><Avatar name={n} size="sm" /></span>)}
-          <Link to={`/transactions?account=${a.accountId}`} className="small" style={{ fontWeight: 600 }}>History</Link>
+          {childNames.map((n) => <span key={n} title={t('accounts.sharedWith', { name: n })}><Avatar name={n} size="sm" /></span>)}
+          <Link to={`/transactions?account=${a.accountId}`} className="small" style={{ fontWeight: 600 }}>{t('accounts.history')}</Link>
         </div>
       </div>
     </div>
   );
 }
 
+/** Field error text inside "Opening balance: …" / "Credit limit: …"; lowercased only in English, as before. */
+function errorPart(message: string, lang: string): string {
+  const text = translateApiMessage(message);
+  return lang === 'en' ? text.toLowerCase() : text;
+}
+
 const TYPES: AccountType[] = ['BANK_CARD', 'CASH', 'SAVINGS', 'CREDIT_CARD'];
 
 function AccountForm({ account, onClose }: { account?: Account; onClose: () => void }) {
+  const { t, lang } = useI18n();
   const { changed } = useMember();
   const toast = useToast();
   const [name, setName] = useState(account?.name ?? '');
@@ -154,19 +164,19 @@ function AccountForm({ account, onClose }: { account?: Account; onClose: () => v
     let creditLimit: number | null = null;
     if (type === 'CREDIT_CARD') {
       const l = limit.trim() === '0' ? { ok: true as const, value: 0 } : parseAmount(limit);
-      if (!l.ok) return setError(`Credit limit: ${l.error.toLowerCase()}`);
+      if (!l.ok) return setError(t('accounts.creditLimitError', { error: errorPart(l.error, lang) }));
       creditLimit = l.value;
     }
     setBusy(true);
     try {
       if (account) {
         await api.updateAccount(account.accountId, { name, creditLimit });
-        toast('Account updated');
+        toast(t('accounts.updated'));
       } else {
         const o = parseSignedAmount(opening || '0');
-        if (!o.ok) throw new Error(`Opening balance: ${o.error.toLowerCase()}`);
+        if (!o.ok) throw new Error(t('accounts.openingBalanceError', { error: errorPart(o.error, lang) }));
         await api.createAccount({ name, type, openingBalance: o.value, creditLimit });
-        toast('Account added');
+        toast(t('accounts.added'));
       }
       changed();
       onClose();
@@ -178,24 +188,24 @@ function AccountForm({ account, onClose }: { account?: Account; onClose: () => v
 
   return (
     <Modal
-      title={account ? 'Edit account' : 'Add account'}
+      title={account ? t('accounts.edit') : t('accounts.add')}
       onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" onClick={save} disabled={busy}>Save</button></>}
+      footer={<><button className="btn" onClick={onClose}>{t('common.cancel')}</button><button className="btn btn-primary" onClick={save} disabled={busy}>{t('common.save')}</button></>}
     >
-      <Field label="Name">
-        <input className="input" autoFocus maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Kaspi card" />
+      <Field label={t('accounts.name')}>
+        <input className="input" autoFocus maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('accounts.namePlaceholder')} />
       </Field>
       {!account && (
-        <Field label="Type">
+        <Field label={t('accounts.type')}>
           <div className="chips">
-            {TYPES.map((t) => (
-              <button key={t} className={`chip ${type === t ? 'on' : ''}`} onClick={() => setType(t)}>{ACCOUNT_LABEL[t]}</button>
+            {TYPES.map((ty) => (
+              <button key={ty} className={`chip ${type === ty ? 'on' : ''}`} onClick={() => setType(ty)}>{t(`accountType.${ty}`)}</button>
             ))}
           </div>
         </Field>
       )}
       {!account && (
-        <Field label="Opening balance" hint={type === 'CREDIT_CARD' ? 'negative if you already owe' : 'money on it today'}>
+        <Field label={t('accounts.openingBalance')} hint={type === 'CREDIT_CARD' ? t('accounts.openingHintCredit') : t('accounts.openingHint')}>
           <div className="input-wrap">
             <input className="input" inputMode="decimal" value={opening} onChange={(e) => setOpening(e.target.value)} />
             <span className="suffix">₸</span>
@@ -203,20 +213,21 @@ function AccountForm({ account, onClose }: { account?: Account; onClose: () => v
         </Field>
       )}
       {type === 'CREDIT_CARD' && (
-        <Field label="Credit limit">
+        <Field label={t('accounts.creditLimit')}>
           <div className="input-wrap">
             <input className="input" inputMode="decimal" value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="300000" />
             <span className="suffix">₸</span>
           </div>
         </Field>
       )}
-      {account && <p className="muted small">The opening balance and type cannot be changed. Record a transaction to correct the balance.</p>}
+      {account && <p className="muted small">{t('accounts.cannotChange')}</p>}
       <ErrorAlert message={error} />
     </Modal>
   );
 }
 
 function ShareDialog({ account, onClose }: { account: Account; onClose: () => void }) {
+  const { t } = useI18n();
   const { changed } = useMember();
   const refData = useRefData();
   const toast = useToast();
@@ -226,18 +237,18 @@ function ShareDialog({ account, onClose }: { account: Account; onClose: () => vo
 
   return (
     <Modal
-      title={`Share “${account.name}”`}
+      title={t('accounts.shareTitle', { name: account.name })}
       onClose={onClose}
       footer={
         <>
-          <button className="btn" onClick={onClose}>Cancel</button>
+          <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
           <button
             className="btn btn-primary"
             disabled={children.length === 0}
             onClick={async () => {
               try {
                 await api.setSharing(account.accountId, selected);
-                toast('Sharing updated');
+                toast(t('accounts.sharingUpdated'));
                 changed();
                 onClose();
               } catch (e) {
@@ -245,14 +256,14 @@ function ShareDialog({ account, onClose }: { account: Account; onClose: () => vo
               }
             }}
           >
-            Save
+            {t('common.save')}
           </button>
         </>
       }
     >
-      <p className="muted small">A child sees only shared accounts and all transactions on them. They can record income and expenses there, but no transfers, and they never see the family total.</p>
+      <p className="muted small">{t('accounts.shareInfo')}</p>
       {children.length === 0 ? (
-        <p className="muted">There are no child members yet. Invite one on the Family page.</p>
+        <p className="muted">{t('accounts.noChildren')}</p>
       ) : (
         <div className="stack" style={{ gap: 8 }}>
           {children.map((c) => (
@@ -269,6 +280,7 @@ function ShareDialog({ account, onClose }: { account: Account; onClose: () => vo
 }
 
 function ArchiveDialog({ account, onClose }: { account: Account; onClose: () => void }) {
+  const { t } = useI18n();
   const { changed } = useMember();
   const addTx = useAddTransaction();
   const toast = useToast();
@@ -277,14 +289,14 @@ function ArchiveDialog({ account, onClose }: { account: Account; onClose: () => 
 
   return (
     <Modal
-      title={`Archive “${account.name}”?`}
+      title={t('accounts.archiveTitle', { name: account.name })}
       onClose={onClose}
       footer={
         <>
-          <button className="btn" onClick={onClose}>Cancel</button>
+          <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
           {hasMoney && account.balance > 0 ? (
             <button className="btn btn-primary" onClick={() => { onClose(); addTx({ type: 'TRANSFER', accountId: account.accountId }); }}>
-              <ArrowLeftRight size={16} /> Transfer the money
+              <ArrowLeftRight size={16} /> {t('accounts.transferMoney')}
             </button>
           ) : (
             <button
@@ -292,7 +304,7 @@ function ArchiveDialog({ account, onClose }: { account: Account; onClose: () => 
               onClick={async () => {
                 try {
                   await api.archiveAccount(account.accountId);
-                  toast('Account archived');
+                  toast(t('accounts.archivedToast'));
                   changed();
                   onClose();
                 } catch (e) {
@@ -300,7 +312,7 @@ function ArchiveDialog({ account, onClose }: { account: Account; onClose: () => 
                 }
               }}
             >
-              Archive
+              {t('accounts.archive')}
             </button>
           )}
         </>
@@ -308,10 +320,10 @@ function ArchiveDialog({ account, onClose }: { account: Account; onClose: () => 
     >
       {hasMoney ? (
         <div className="alert alert-warn">
-          <span>Move the remaining money to another account first. Balance now: {formatMoney(account.balance)}.</span>
+          <span>{t('accounts.moveMoneyFirst', { balance: formatMoney(account.balance) })}</span>
         </div>
       ) : (
-        <p className="muted">The account disappears from forms. Its transactions stay in history and reports.</p>
+        <p className="muted">{t('accounts.archiveInfo')}</p>
       )}
       <ErrorAlert message={error} />
     </Modal>

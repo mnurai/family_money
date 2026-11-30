@@ -13,7 +13,9 @@ from sqlalchemy.orm import Session
 from app.models import Account, Category, Transaction
 from app.services.transactions import format_money
 from bot.config import BIG_TX_THRESHOLD, LOW_BALANCE_THRESHOLD
+from bot.activity import log_activity
 from bot.models import LowBalanceAlert, TelegramLink
+from bot.settings import get_settings
 from bot.telegram_api import TelegramError
 
 log = logging.getLogger("fbt.bot")
@@ -83,6 +85,7 @@ def check_big_transactions(db: Session, link: TelegramLink, send: Send, threshol
                 log.warning("big-tx alert not sent, will retry: %s", exc)
                 break  # keep the cursor here so it is retried next round
             sent += 1
+            log_activity(db, link.family_id, "ALERT_BIG", f"Alert sent: {TYPE_LABEL[tx.type].lower()} of {format_money(tx.amount)}", transaction_id=tx.transaction_id)
         link.last_tx_id = tx.transaction_id
     db.commit()
     return sent
@@ -109,6 +112,7 @@ def check_low_balances(db: Session, link: TelegramLink, send: Send, threshold: D
                     continue
                 db.add(LowBalanceAlert(account_id=account.account_id))
                 sent += 1
+                log_activity(db, link.family_id, "ALERT_LOW", f"Alert sent: low balance on {account.name} ({format_money(account.current_balance)})")
         elif alert is not None:
             db.delete(alert)
     db.commit()
@@ -117,5 +121,11 @@ def check_low_balances(db: Session, link: TelegramLink, send: Send, threshold: D
 
 def run_checks(db: Session, send: Send) -> None:
     for link in db.scalars(select(TelegramLink)).all():
-        check_big_transactions(db, link, send)
-        check_low_balances(db, link, send)
+        settings = get_settings(db, link.chat_id)
+        if settings.paused:
+            # Skip transactions made while paused, so resuming does not send a burst of old alerts.
+            link.last_tx_id = current_max_tx_id(db, link.family_id)
+            db.commit()
+            continue
+        check_big_transactions(db, link, send, settings.big)
+        check_low_balances(db, link, send, settings.low)
