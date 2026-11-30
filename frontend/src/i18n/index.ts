@@ -5,9 +5,10 @@ import auth from './locales/auth';
 import common from './locales/common';
 import planning from './locales/planning';
 import reports from './locales/reports';
+import together from './locales/together';
 import tx from './locales/tx';
 
-registerMessages(common, api, auth, tx, planning, reports);
+registerMessages(common, api, auth, tx, planning, reports, together);
 
 if (typeof document !== 'undefined') document.documentElement.lang = getLang();
 

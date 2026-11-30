@@ -4,6 +4,7 @@ import { Fragment, useState, type ReactNode } from 'react';
 import { ArrowLeftRight, CheckCircle2, Plus, Target } from 'lucide-react';
 import { MilestoneBar, NextMilestone } from '../components/Achievements';
 import { KidsChallenges } from '../components/Challenges';
+import { GoalShares } from '../components/SaveTogether';
 import { api } from '../api';
 import { useAddTransaction } from '../components/Layout';
 import { Confirm, Empty, ErrorAlert, Field, Modal, Money, Skeleton, useToast } from '../components/ui';
@@ -77,6 +78,7 @@ export function GoalsPage() {
                   )}
                 </div>
                 {!achieved && <NextMilestone saved={g.saved} target={g.targetAmount} />}
+                <GoalShares goal={g} />
                 <div className="row">
                   {!achieved && (
                     <button className="btn" onClick={() => addTx({ type: 'TRANSFER', toAccountId: g.accountId })}>
