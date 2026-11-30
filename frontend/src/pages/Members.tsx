@@ -1,12 +1,22 @@
 // UC-02 invite by copyable link (FR-06, BR-19, no email D-3), FR-08 change role / remove.
 
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Check, Copy, Link2, UserMinus, UserPlus } from 'lucide-react';
 import { api, type Member } from '../api';
 import { Avatar, Confirm, ErrorAlert, Field, Modal, RoleBadge, Skeleton, useToast } from '../components/ui';
+import { useI18n } from '../i18n';
 import { useLoad, useMember } from '../state/session';
 
+/** Replaces `{name}` placeholders in a translated sentence with React nodes, so word order follows the language. */
+function richText(text: string, parts: Record<string, ReactNode>): ReactNode {
+  return text.split(/(\{\w+\})/g).map((piece, i) => {
+    const m = /^\{(\w+)\}$/.exec(piece);
+    return <Fragment key={i}>{m && m[1] in parts ? parts[m[1]] : piece}</Fragment>;
+  });
+}
+
 export function MembersPage() {
+  const { t, lang } = useI18n();
   const { isOwner, member: me, family, changed } = useMember();
   const toast = useToast();
   const [inviting, setInviting] = useState(false);
@@ -15,15 +25,16 @@ export function MembersPage() {
     members: await api.members(),
     invitations: isOwner ? await api.familyInvitations() : [],
   }), [isOwner]);
+  const dateLocale = lang === 'en' ? undefined : lang === 'kk' ? 'kk-KZ' : 'ru-RU';
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1>{family.name}</h1>
-          <p>Members and their roles.</p>
+          <p>{t('members.subtitle')}</p>
         </div>
-        {isOwner && <button className="btn btn-primary" onClick={() => setInviting(true)}><UserPlus size={16} /> Invite</button>}
+        {isOwner && <button className="btn btn-primary" onClick={() => setInviting(true)}><UserPlus size={16} /> {t('members.invite')}</button>}
       </div>
 
       <div className="card">
@@ -35,7 +46,7 @@ export function MembersPage() {
               <div key={m.memberId} className="list-item">
                 <Avatar name={m.fullName} size="lg" />
                 <div className="grow">
-                  <div className="title">{m.fullName}{m.memberId === me.memberId && <span className="muted"> · you</span>}</div>
+                  <div className="title">{m.fullName}{m.memberId === me.memberId && <span className="muted"> · {t('members.you')}</span>}</div>
                   <div className="sub">{m.email}</div>
                 </div>
                 {isOwner && m.role !== 'OWNER' ? (
@@ -44,17 +55,17 @@ export function MembersPage() {
                       className="select"
                       style={{ height: 34, width: 110 }}
                       value={m.role}
-                      aria-label={`Role of ${m.fullName}`}
+                      aria-label={t('members.roleOf', { name: m.fullName })}
                       onChange={async (e) => {
                         await api.changeRole(m.memberId, e.target.value as 'ADULT' | 'CHILD');
-                        toast('Role changed');
+                        toast(t('members.toastRoleChanged'));
                         changed();
                       }}
                     >
-                      <option value="ADULT">Adult</option>
-                      <option value="CHILD">Child</option>
+                      <option value="ADULT">{t('role.ADULT')}</option>
+                      <option value="CHILD">{t('role.CHILD')}</option>
                     </select>
-                    <button className="icon-btn" onClick={() => setRemoving(m)} aria-label={`Remove ${m.fullName}`}><UserMinus size={16} /></button>
+                    <button className="icon-btn" onClick={() => setRemoving(m)} aria-label={t('members.removeAria', { name: m.fullName })}><UserMinus size={16} /></button>
                   </div>
                 ) : (
                   <RoleBadge role={m.role} />
@@ -67,16 +78,16 @@ export function MembersPage() {
 
       {isOwner && data && data.invitations.length > 0 && (
         <div className="section">
-          <div className="section-head"><h2>Pending invitations</h2></div>
+          <div className="section-head"><h2>{t('members.pendingTitle')}</h2></div>
           <div className="card list">
             {data.invitations.map((i) => (
               <div key={i.invitationId} className="list-item">
                 <span className="acc-icon"><Link2 size={16} /></span>
                 <div className="grow">
                   <div className="title">{i.email}</div>
-                  <div className="sub">{i.role === 'ADULT' ? 'Adult' : 'Child'} · valid until {new Date(i.expiresAt).toLocaleDateString()}</div>
+                  <div className="sub">{t('members.pendingSub', { role: t(i.role === 'ADULT' ? 'role.ADULT' : 'role.CHILD'), date: new Date(i.expiresAt).toLocaleDateString(dateLocale) })}</div>
                 </div>
-                <span className="badge warn">Pending</span>
+                <span className="badge warn">{t('members.pendingBadge')}</span>
               </div>
             ))}
           </div>
@@ -84,25 +95,25 @@ export function MembersPage() {
       )}
 
       <div className="section card card-pad">
-        <h3>Who can do what</h3>
+        <h3>{t('members.whoCanDoWhat')}</h3>
         <div className="grid grid-3" style={{ marginTop: 12 }}>
-          <div><RoleBadge role="OWNER" /><p className="muted small" style={{ marginTop: 6 }}>Everything: members, accounts, sharing, any transaction, audit log.</p></div>
-          <div><RoleBadge role="ADULT" /><p className="muted small" style={{ marginTop: 6 }}>All accounts and reports, transfers, budgets and goals. Edits only own transactions.</p></div>
-          <div><RoleBadge role="CHILD" /><p className="muted small" style={{ marginTop: 6 }}>Only shared accounts. Records income and expenses, no transfers, no editing, no family total.</p></div>
+          <div><RoleBadge role="OWNER" /><p className="muted small" style={{ marginTop: 6 }}>{t('members.perm.OWNER')}</p></div>
+          <div><RoleBadge role="ADULT" /><p className="muted small" style={{ marginTop: 6 }}>{t('members.perm.ADULT')}</p></div>
+          <div><RoleBadge role="CHILD" /><p className="muted small" style={{ marginTop: 6 }}>{t('members.perm.CHILD')}</p></div>
         </div>
       </div>
 
       {inviting && <InviteDialog onClose={() => setInviting(false)} />}
       {removing && (
         <Confirm
-          title={`Remove ${removing.fullName}?`}
-          text="They lose access to the family. Their past transactions stay in the history with their name."
-          confirmLabel="Remove"
+          title={t('members.removeTitle', { name: removing.fullName })}
+          text={t('members.removeText')}
+          confirmLabel={t('common.remove')}
           danger
           onClose={() => setRemoving(null)}
           onConfirm={async () => {
             await api.removeMember(removing.memberId);
-            toast('Member removed');
+            toast(t('members.toastRemoved'));
             changed();
           }}
         />
@@ -112,6 +123,7 @@ export function MembersPage() {
 }
 
 function InviteDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
   const { changed } = useMember();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'ADULT' | 'CHILD'>('ADULT');
@@ -136,18 +148,18 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal
-      title="Invite a family member"
+      title={t('members.inviteTitle')}
       onClose={onClose}
       footer={
         link ? (
-          <button className="btn btn-primary" onClick={onClose}>Done</button>
+          <button className="btn btn-primary" onClick={onClose}>{t('members.done')}</button>
         ) : (
           <>
-            <button className="btn" onClick={onClose}>Cancel</button>
+            <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
             {pendingExists ? (
-              <button className="btn btn-primary" onClick={() => create(true)}>Create new link</button>
+              <button className="btn btn-primary" onClick={() => create(true)}>{t('members.createNewLink')}</button>
             ) : (
-              <button className="btn btn-primary" onClick={() => create()}>Create invitation</button>
+              <button className="btn btn-primary" onClick={() => create()}>{t('members.createInvitation')}</button>
             )}
           </>
         )
@@ -155,7 +167,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
     >
       {link ? (
         <>
-          <p>Send this link to <strong>{email}</strong> in a messenger or in person. It works once and is valid for 7 days.</p>
+          <p>{richText(t('members.sendLink'), { email: <strong>{email}</strong> })}</p>
           <div className="link-box">
             <span style={{ flex: 1 }}>{link}</span>
             <button
@@ -165,24 +177,24 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
                 setCopied(true);
               }}
             >
-              {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy link'}
+              {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? t('members.copied') : t('members.copyLink')}
             </button>
           </div>
-          <p className="muted small">The link is shown only now. If it gets lost, invite the same email again to create a new one; the old link stops working.</p>
+          <p className="muted small">{t('members.linkShownOnce')}</p>
         </>
       ) : (
         <>
-          <Field label="Email">
+          <Field label={t('auth.email')}>
             <input className="input" type="email" autoFocus value={email} onChange={(e) => { setEmail(e.target.value); setPendingExists(false); setError(null); }} placeholder="daulet@mail.kz" />
           </Field>
-          <Field label="Role">
+          <Field label={t('members.role')}>
             <div className="segmented">
-              <button className={role === 'ADULT' ? 'on' : ''} onClick={() => setRole('ADULT')}>Adult</button>
-              <button className={role === 'CHILD' ? 'on' : ''} onClick={() => setRole('CHILD')}>Child</button>
+              <button className={role === 'ADULT' ? 'on' : ''} onClick={() => setRole('ADULT')}>{t('role.ADULT')}</button>
+              <button className={role === 'CHILD' ? 'on' : ''} onClick={() => setRole('CHILD')}>{t('role.CHILD')}</button>
             </div>
           </Field>
-          <p className="muted small">No email is sent. You get a link to share, and the person also sees the invitation when they log in with this email.</p>
-          {pendingExists ? <div className="alert alert-warn">A pending invitation for this email already exists. A new link replaces the old one and is valid for 7 days from now.</div> : <ErrorAlert message={error} />}
+          <p className="muted small">{t('members.noEmailNote')}</p>
+          {pendingExists ? <div className="alert alert-warn">{t('members.pendingExists')}</div> : <ErrorAlert message={error} />}
         </>
       )}
     </Modal>

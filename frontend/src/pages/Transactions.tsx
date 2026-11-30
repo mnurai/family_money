@@ -6,13 +6,15 @@ import { Download, ListOrdered, Pencil, Plus, Search, Trash2 } from 'lucide-reac
 import { api, type Transaction, type TransactionType } from '../api';
 import { useAddTransaction } from '../components/Layout';
 import { TxRow } from '../components/TxRow';
-import { Confirm, Empty, Modal, MonthSwitch, Skeleton, TYPE_LABEL, useToast } from '../components/ui';
+import { Confirm, Empty, Modal, MonthSwitch, Skeleton, useToast } from '../components/ui';
+import { useI18n } from '../i18n';
 import { currentMonth, formatDate, monthRange } from '../lib/dates';
 import { formatMoney, toDecimalString } from '../lib/money';
 import { useLoad, useMember } from '../state/session';
 import { useRefData } from '../state/refdata';
 
 export function TransactionsPage() {
+  const { t } = useI18n();
   const { isGrownUp } = useMember();
   const addTx = useAddTransaction();
   const refData = useRefData();
@@ -32,16 +34,16 @@ export function TransactionsPage() {
 
   const groups = useMemo(() => {
     const map = new Map<string, Transaction[]>();
-    for (const t of data ?? []) map.set(t.transactionDate, [...(map.get(t.transactionDate) ?? []), t]);
+    for (const tx of data ?? []) map.set(tx.transactionDate, [...(map.get(tx.transactionDate) ?? []), tx]);
     return [...map.entries()];
   }, [data]);
 
   const totals = useMemo(() => {
     const txs = data ?? [];
     return {
-      income: txs.filter((t) => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0),
-      expenses: txs.filter((t) => t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0),
-      transfers: txs.filter((t) => t.type === 'TRANSFER').length,
+      income: txs.filter((x) => x.type === 'INCOME').reduce((s, x) => s + x.amount, 0),
+      expenses: txs.filter((x) => x.type === 'EXPENSE').reduce((s, x) => s + x.amount, 0),
+      transfers: txs.filter((x) => x.type === 'TRANSFER').length,
     };
   }, [data]);
 
@@ -53,17 +55,26 @@ export function TransactionsPage() {
   }
 
   function exportCsv() {
-    const rows = [['Date', 'Type', 'Amount', 'From account', 'To account', 'Category', 'Description', 'Recorded by']];
-    for (const t of data ?? []) {
+    const rows = [[
+      t('transactions.csvDate'),
+      t('transactions.csvType'),
+      t('transactions.csvAmount'),
+      t('transactions.csvFrom'),
+      t('transactions.csvTo'),
+      t('transactions.csvCategory'),
+      t('transactions.csvDescription'),
+      t('transactions.csvRecordedBy'),
+    ]];
+    for (const tx of data ?? []) {
       rows.push([
-        t.transactionDate,
-        t.type,
-        toDecimalString(t.amount),
-        t.sourceAccountId ? refData.accountName(t.sourceAccountId) : '',
-        t.destinationAccountId ? refData.accountName(t.destinationAccountId) : '',
-        refData.categoryName(t.categoryId),
-        t.description ?? '',
-        refData.memberName(t.createdBy),
+        tx.transactionDate,
+        tx.type,
+        toDecimalString(tx.amount),
+        tx.sourceAccountId ? refData.accountName(tx.sourceAccountId) : '',
+        tx.destinationAccountId ? refData.accountName(tx.destinationAccountId) : '',
+        refData.categoryName(tx.categoryId),
+        tx.description ?? '',
+        refData.memberName(tx.createdBy),
       ]);
     }
     const csv = rows.map((r) => r.map((v) => `"${v.replace(/"/g, '""')}"`).join(',')).join('\r\n');
@@ -81,19 +92,19 @@ export function TransactionsPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Transactions</h1>
-          <p>Every money movement: income, expenses and transfers.</p>
+          <h1>{t('nav.transactions')}</h1>
+          <p>{t('transactions.subtitle')}</p>
         </div>
         <div className="row wrap">
           {!allTime && <MonthSwitch month={month} onChange={setMonth} max={currentMonth()} />}
-          <button className={`chip ${allTime ? 'on' : ''}`} onClick={() => setAllTime((v) => !v)}>All time</button>
+          <button className={`chip ${allTime ? 'on' : ''}`} onClick={() => setAllTime((v) => !v)}>{t('transactions.allTime')}</button>
           {isGrownUp && (
             <button className="btn hide-mobile" onClick={exportCsv} disabled={!data?.length}>
               <Download size={16} /> CSV
             </button>
           )}
           <button className="btn btn-primary hide-mobile" onClick={() => addTx({ accountId })}>
-            <Plus size={16} /> Add
+            <Plus size={16} /> {t('common.add')}
           </button>
         </div>
       </div>
@@ -102,44 +113,44 @@ export function TransactionsPage() {
         <div className="filters">
           <div className="input-wrap">
             <Search size={16} className="prefix" />
-            <input className="input" placeholder="Search description" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input className="input" placeholder={t('transactions.searchPlaceholder')} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <select className="select" value={type} onChange={(e) => { setType(e.target.value as TransactionType | ''); setCategoryId(''); }} aria-label="Type">
-            <option value="">All types</option>
-            {(['INCOME', 'EXPENSE', 'TRANSFER'] as const).map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
+          <select className="select" value={type} onChange={(e) => { setType(e.target.value as TransactionType | ''); setCategoryId(''); }} aria-label={t('transactions.type')}>
+            <option value="">{t('transactions.allTypes')}</option>
+            {(['INCOME', 'EXPENSE', 'TRANSFER'] as const).map((x) => <option key={x} value={x}>{t(`type.${x}`)}</option>)}
           </select>
-          <select className="select" value={accountId ?? ''} onChange={(e) => setAccount(e.target.value ? Number(e.target.value) : '')} aria-label="Account">
-            <option value="">All accounts</option>
+          <select className="select" value={accountId ?? ''} onChange={(e) => setAccount(e.target.value ? Number(e.target.value) : '')} aria-label={t('common.account')}>
+            <option value="">{t('transactions.allAccounts')}</option>
             {refData.accounts.map((a) => <option key={a.accountId} value={a.accountId}>{a.name}</option>)}
           </select>
-          <select className="select" value={categoryId} disabled={type === 'TRANSFER'} onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : '')} aria-label="Category">
-            <option value="">All categories</option>
+          <select className="select" value={categoryId} disabled={type === 'TRANSFER'} onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : '')} aria-label={t('transactions.category')}>
+            <option value="">{t('transactions.allCategories')}</option>
             {visibleCategories.map((c) => <option key={c.categoryId} value={c.categoryId}>{c.name}</option>)}
           </select>
-          <select className="select" value={memberId} onChange={(e) => setMemberId(e.target.value ? Number(e.target.value) : '')} aria-label="Member">
-            <option value="">Everyone</option>
-            {refData.members.map((m) => <option key={m.memberId} value={m.memberId}>{m.fullName}{m.removedAt ? ' (left)' : ''}</option>)}
+          <select className="select" value={memberId} onChange={(e) => setMemberId(e.target.value ? Number(e.target.value) : '')} aria-label={t('transactions.member')}>
+            <option value="">{t('transactions.everyone')}</option>
+            {refData.members.map((m) => <option key={m.memberId} value={m.memberId}>{m.removedAt ? t('transactions.memberLeft', { name: m.fullName }) : m.fullName}</option>)}
           </select>
         </div>
       </div>
 
       <div className="grid grid-3" style={{ marginBottom: 16 }}>
-        <div className="card stat"><div className="stat-label">Income</div><div className="stat-value num" style={{ color: 'var(--income)' }}>{formatMoney(totals.income, { sign: true })}</div></div>
-        <div className="card stat"><div className="stat-label">Expenses</div><div className="stat-value num">{formatMoney(-totals.expenses)}</div></div>
-        <div className="card stat"><div className="stat-label">Transfers</div><div className="stat-value num" style={{ color: 'var(--transfer)' }}>{totals.transfers}</div><div className="muted small">not counted in totals</div></div>
+        <div className="card stat"><div className="stat-label">{t('transactions.income')}</div><div className="stat-value num" style={{ color: 'var(--income)' }}>{formatMoney(totals.income, { sign: true })}</div></div>
+        <div className="card stat"><div className="stat-label">{t('transactions.expenses')}</div><div className="stat-value num">{formatMoney(-totals.expenses)}</div></div>
+        <div className="card stat"><div className="stat-label">{t('transactions.transfers')}</div><div className="stat-value num" style={{ color: 'var(--transfer)' }}>{totals.transfers}</div><div className="muted small">{t('transactions.notCounted')}</div></div>
       </div>
 
       <div className="card">
         {loading && !data ? (
           <div className="card-body stack"><Skeleton /><Skeleton /><Skeleton /><Skeleton /></div>
         ) : groups.length === 0 ? (
-          <Empty icon={<ListOrdered size={22} />} title="No transactions in this period" text="Try another month or clear the filters." action={<button className="btn btn-primary" onClick={() => addTx({ accountId })}>Add transaction</button>} />
+          <Empty icon={<ListOrdered size={22} />} title={t('transactions.emptyTitle')} text={t('transactions.emptyText')} action={<button className="btn btn-primary" onClick={() => addTx({ accountId })}>{t('shell.addTransaction')}</button>} />
         ) : (
           <div className="list">
             {groups.map(([date, txs]) => (
               <div key={date}>
                 <div className="list-group">{formatDate(date)}</div>
-                {txs.map((t) => <TxRow key={t.transactionId} tx={t} refData={refData} onClick={() => setOpen(t)} />)}
+                {txs.map((tx) => <TxRow key={tx.transactionId} tx={tx} refData={refData} onClick={() => setOpen(tx)} />)}
               </div>
             ))}
           </div>
@@ -152,6 +163,7 @@ export function TransactionsPage() {
 }
 
 function TxDetails({ tx, onClose, refData }: { tx: Transaction; onClose: () => void; refData: ReturnType<typeof useRefData> }) {
+  const { t } = useI18n();
   const { member, changed } = useMember();
   const addTx = useAddTransaction();
   const toast = useToast();
@@ -159,27 +171,27 @@ function TxDetails({ tx, onClose, refData }: { tx: Transaction; onClose: () => v
   const canModify = api.canModify(tx, member); // BR-11: hidden here, refused by the API too
 
   const rows: [string, string][] = [
-    ['Type', TYPE_LABEL[tx.type]],
-    ['Amount', formatMoney(tx.amount)],
-    ...(tx.sourceAccountId ? [['From', refData.accountName(tx.sourceAccountId)] as [string, string]] : []),
-    ...(tx.destinationAccountId ? [['To', refData.accountName(tx.destinationAccountId)] as [string, string]] : []),
-    ...(tx.categoryId ? [['Category', refData.categoryName(tx.categoryId)] as [string, string]] : []),
-    ['Date', formatDate(tx.transactionDate)],
-    ['Description', tx.description || '—'],
-    ['Recorded by', refData.memberName(tx.createdBy)],
+    [t('transactions.type'), t(`type.${tx.type}`)],
+    [t('transactions.amount'), formatMoney(tx.amount)],
+    ...(tx.sourceAccountId ? [[t('transactions.from'), refData.accountName(tx.sourceAccountId)] as [string, string]] : []),
+    ...(tx.destinationAccountId ? [[t('transactions.to'), refData.accountName(tx.destinationAccountId)] as [string, string]] : []),
+    ...(tx.categoryId ? [[t('transactions.category'), refData.categoryName(tx.categoryId)] as [string, string]] : []),
+    [t('transactions.date'), formatDate(tx.transactionDate)],
+    [t('transactions.description'), tx.description || '—'],
+    [t('transactions.recordedBy'), refData.memberName(tx.createdBy)],
   ];
 
   if (confirm) {
     return (
       <Confirm
-        title="Delete transaction?"
-        text={`${TYPE_LABEL[tx.type]} of ${formatMoney(tx.amount)} will be removed from balances and reports. The change is kept in the audit log.`}
-        confirmLabel="Delete"
+        title={t('transactions.deleteTitle')}
+        text={t('transactions.deleteText', { type: t(`type.${tx.type}`), amount: formatMoney(tx.amount) })}
+        confirmLabel={t('common.delete')}
         danger
         onClose={onClose}
         onConfirm={async () => {
           await api.deleteTransaction(tx.transactionId);
-          toast('Transaction deleted');
+          toast(t('transactions.deleted'));
           changed();
         }}
       />
@@ -188,13 +200,13 @@ function TxDetails({ tx, onClose, refData }: { tx: Transaction; onClose: () => v
 
   return (
     <Modal
-      title="Transaction"
+      title={t('transactions.detailsTitle')}
       onClose={onClose}
       footer={
         canModify ? (
           <>
-            <button className="btn btn-danger" onClick={() => setConfirm(true)}><Trash2 size={16} /> Delete</button>
-            <button className="btn btn-primary" onClick={() => { onClose(); addTx({ tx }); }}><Pencil size={16} /> Edit</button>
+            <button className="btn btn-danger" onClick={() => setConfirm(true)}><Trash2 size={16} /> {t('common.delete')}</button>
+            <button className="btn btn-primary" onClick={() => { onClose(); addTx({ tx }); }}><Pencil size={16} /> {t('common.edit')}</button>
           </>
         ) : undefined
       }
@@ -207,7 +219,7 @@ function TxDetails({ tx, onClose, refData }: { tx: Transaction; onClose: () => v
           </div>
         ))}
       </div>
-      {!canModify && <p className="muted small">{member.role === 'CHILD' ? 'Children cannot edit or delete transactions.' : 'Only the person who recorded it or the family owner can change it.'}</p>}
+      {!canModify && <p className="muted small">{member.role === 'CHILD' ? t('transactions.childCannotModify') : t('transactions.onlyAuthorOrOwner')}</p>}
     </Modal>
   );
 }

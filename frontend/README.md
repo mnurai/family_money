@@ -2,7 +2,7 @@
 
 **Author:** Nuray Mukhambet — Frontend (and Systems Analysis & Requirements)
 
-React 19 + TypeScript + Vite. Responsive from 360 px (NFR-14), English UI (NFR-16).
+React 19 + TypeScript + Vite. Responsive from 360 px (NFR-14). Interface in Kazakh, Russian and English (NFR-16).
 
 ```bash
 cd frontend
@@ -29,6 +29,21 @@ Demo users (password `demo1234`), one family, the personas from docs/02 §4:
 | saule@mail.kz | no family | onboarding with a pending invitation |
 
 Switch users from the user menu. "Reset demo" restores the starting data.
+
+## Languages (NFR-16)
+
+The language switch (ҚАЗ / РУС / ENG) is in the top bar, in the user menu and on the login screens.
+The choice is kept in `localStorage`; the first visit follows the browser language.
+
+- `src/i18n/core.ts`: `t(key, params)`, `{name}` placeholders, plural forms by `{count}`.
+- `src/i18n/locales/*.ts`: one dictionary per area. `defineMessages` makes the type check fail when
+  a Russian or Kazakh key is missing, so every text exists in all three languages.
+- In a component: `const { t } = useI18n();`.
+- The API answers in English. `translateApiMessage()` (`src/i18n/apiMessages.ts`) shows known error
+  and notification texts in the chosen language; `ErrorAlert`, toasts and notifications use it.
+  When the backend adds a new message, add a pattern there and keys in `locales/api.ts`.
+- System categories (FR-14) are translated; user data (account, goal, member names) is not.
+- Money keeps the `125 000 ₸` format in every language (NFR-20).
 
 ## Connecting the real API
 
