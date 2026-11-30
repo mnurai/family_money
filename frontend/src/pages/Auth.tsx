@@ -5,27 +5,31 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeftRight, Gauge, Lock, Mail, ShieldCheck, User, Wallet } from 'lucide-react';
 import { api } from '../api';
 import { DEMO_PASSWORD } from '../api/demoStore';
+import { LangSwitch } from '../components/LangSwitch';
 import { ErrorAlert, Field } from '../components/ui';
+import { useI18n } from '../i18n';
 import { useSession } from '../state/session';
 
 function AuthLayout({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   return (
     <div className="auth">
+      <LangSwitch className="lang-corner" />
       <div className="auth-art">
         <div className="ring" style={{ width: 380, height: 380, right: -120, top: -120 }} />
         <div className="ring" style={{ width: 260, height: 260, left: -90, bottom: -60 }} />
         <div className="brand" style={{ padding: 0, position: 'relative', zIndex: 1 }}>
           <span className="brand-mark"><Wallet size={18} /></span>
-          Family Budget Tracker
+          {t('app.title')}
         </div>
         <div style={{ position: 'relative', zIndex: 1 }}>
-          <h2>Your family’s money, in one calm place.</h2>
-          <p>Record every movement, see where the money is, and keep to the plan together.</p>
+          <h2>{t('auth.tagline')}</h2>
+          <p>{t('auth.taglineSub')}</p>
         </div>
         <div className="auth-points">
-          <div className="auth-point"><span><ArrowLeftRight size={16} /></span>Transfers between your accounts are never counted as spending</div>
-          <div className="auth-point"><span><Gauge size={16} /></span>Monthly budgets warn the parents at 80 % and 100 %</div>
-          <div className="auth-point"><span><ShieldCheck size={16} /></span>Children see only the accounts shared with them</div>
+          <div className="auth-point"><span><ArrowLeftRight size={16} /></span>{t('auth.pointTransfers')}</div>
+          <div className="auth-point"><span><Gauge size={16} /></span>{t('auth.pointBudgets')}</div>
+          <div className="auth-point"><span><ShieldCheck size={16} /></span>{t('auth.pointChildren')}</div>
         </div>
       </div>
       <div className="auth-form">
@@ -36,6 +40,7 @@ function AuthLayout({ children }: { children: ReactNode }) {
 }
 
 export function LoginPage() {
+  const { t } = useI18n();
   const { refresh } = useSession();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -56,11 +61,18 @@ export function LoginPage() {
     }
   }
 
+  /** Demo chips use the shared "demo.<first name>" labels; unknown accounts keep the label from the demo API. */
+  function demoLabel(a: { email: string; label: string }) {
+    const key = `demo.${a.email.split('@')[0]}`;
+    const text = t(key);
+    return text === key ? a.label : text;
+  }
+
   return (
     <AuthLayout>
       <div>
-        <h1>Welcome back</h1>
-        <p className="muted" style={{ marginTop: 4 }}>Log in to see your family’s money.</p>
+        <h1>{t('auth.welcomeBack')}</h1>
+        <p className="muted" style={{ marginTop: 4 }}>{t('auth.loginSubtitle')}</p>
       </div>
       <form
         className="stack"
@@ -69,36 +81,36 @@ export function LoginPage() {
           void login(email, password);
         }}
       >
-        <Field label="Email">
+        <Field label={t('auth.email')}>
           <div className="input-wrap">
             <Mail size={16} className="prefix" />
             <input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@mail.kz" />
           </div>
         </Field>
-        <Field label="Password">
+        <Field label={t('auth.password')}>
           <div className="input-wrap">
             <Lock size={16} className="prefix" />
             <input className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
         </Field>
         <ErrorAlert message={error} />
-        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
+        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? t('auth.loggingIn') : t('auth.login')}</button>
       </form>
-      <p className="muted small">Forgot your password? Ask the system administrator for a one-time reset link.</p>
+      <p className="muted small">{t('auth.forgotPassword')}</p>
       <p className="small">
-        New here? <Link to="/register" style={{ fontWeight: 600 }}>Create an account</Link>
+        {t('auth.newHere')} <Link to="/register" style={{ fontWeight: 600 }}>{t('auth.createAccountLink')}</Link>
       </p>
 
       {api.isDemo && (
         <div className="demo-box stack" style={{ gap: 10 }}>
           <div>
-            <h3>Try the demo</h3>
-            <p className="muted small">One family, three roles. Password for all: <code>{DEMO_PASSWORD}</code></p>
+            <h3>{t('auth.tryDemo')}</h3>
+            <p className="muted small">{t('auth.demoHint')} <code>{DEMO_PASSWORD}</code></p>
           </div>
           <div className="chips">
             {api.demoAccounts().map((a) => (
               <button key={a.email} className="chip" disabled={busy} onClick={() => login(a.email, DEMO_PASSWORD)}>
-                {a.label}
+                {demoLabel(a)}
               </button>
             ))}
           </div>
@@ -109,6 +121,7 @@ export function LoginPage() {
 }
 
 export function RegisterPage() {
+  const { t } = useI18n();
   const { refresh } = useSession();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
@@ -137,40 +150,38 @@ export function RegisterPage() {
   return (
     <AuthLayout>
       <div>
-        <h1>Create your account</h1>
-        <p className="muted" style={{ marginTop: 4 }}>Then start a family or accept an invitation.</p>
+        <h1>{t('auth.registerTitle')}</h1>
+        <p className="muted" style={{ marginTop: 4 }}>{t('auth.registerSubtitle')}</p>
       </div>
       <form className="stack" onSubmit={submit}>
-        <Field label="Full name">
+        <Field label={t('auth.fullName')}>
           <div className="input-wrap">
             <User size={16} className="prefix" />
-            <input className="input" required maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Aigerim Seitkali" />
+            <input className="input" required maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t('auth.fullNamePlaceholder')} />
           </div>
         </Field>
-        <Field label="Email">
+        <Field label={t('auth.email')}>
           <div className="input-wrap">
             <Mail size={16} className="prefix" />
             <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@mail.kz" />
           </div>
         </Field>
-        <Field label="Password">
+        <Field label={t('auth.password')}>
           <div className="input-wrap">
             <Lock size={16} className="prefix" />
             <input className="input" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
-          <span className={`small ${password && !strong ? 'error-text' : 'muted'}`}>At least 8 characters, with a letter and a digit.</span>
+          <span className={`small ${password && !strong ? 'error-text' : 'muted'}`}>{t('auth.passwordHint')}</span>
         </Field>
         <label className="checkbox">
           <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
-          <span>
-            I agree that my personal data is processed under the Law of the RK “On Personal Data and Their Protection”, as described in the privacy notice.
-          </span>
+          <span>{t('auth.privacyConsent')}</span>
         </label>
         <ErrorAlert message={error} />
-        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Creating…' : 'Create account'}</button>
+        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? t('auth.creating') : t('auth.createAccount')}</button>
       </form>
       <p className="small">
-        Already have an account? <Link to="/login" style={{ fontWeight: 600 }}>Log in</Link>
+        {t('auth.haveAccount')} <Link to="/login" style={{ fontWeight: 600 }}>{t('auth.login')}</Link>
       </p>
     </AuthLayout>
   );

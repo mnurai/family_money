@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Layout } from './components/Layout';
 import { AccountsPage } from './pages/Accounts';
 import { AchievementsPage } from './pages/Achievements';
@@ -13,6 +13,7 @@ import { InviteLinkPage, WelcomePage } from './pages/Onboarding';
 import { ReportsPage } from './pages/Reports';
 import { TelegramPage } from './pages/Telegram';
 import { TransactionsPage } from './pages/Transactions';
+import { useI18n } from './i18n';
 import { useSession } from './state/session';
 import type { MemberRole } from './api';
 
@@ -37,6 +38,11 @@ function RequireRole({ roles, children }: { roles: MemberRole[]; children: React
 
 export function App() {
   const { me, loading } = useSession();
+  // Subscribing here re-renders every screen when the interface language changes (NFR-16).
+  const { lang, t } = useI18n();
+  useEffect(() => {
+    document.title = t('app.title');
+  }, [lang, t]);
   if (loading) return <Splash />;
 
   return (
