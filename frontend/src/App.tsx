@@ -2,9 +2,10 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect, type ReactNode } from 'react';
 import { Layout } from './components/Layout';
 import { AccountsPage } from './pages/Accounts';
+import { AdminLayout, AdminPage } from './pages/Admin';
 import { AchievementsPage } from './pages/Achievements';
 import { AuditPage } from './pages/Audit';
-import { LoginPage, RegisterPage } from './pages/Auth';
+import { LoginPage, RegisterPage, ResetPasswordPage } from './pages/Auth';
 import { BudgetsPage } from './pages/Budgets';
 import { DashboardPage } from './pages/Dashboard';
 import { GoalsPage } from './pages/Goals';
@@ -26,8 +27,17 @@ function RequireFamily({ children }: { children: ReactNode }) {
   const { me } = useSession();
   const location = useLocation();
   if (!me) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (me.user.isSystemAdmin) return <Navigate to="/admin" replace />; // the administrator has no family (doc 02 §2.4)
   if (!me.member) return <Navigate to="/welcome" replace />;
   return <>{children}</>;
+}
+
+/** Only the system administrator (FR-39, doc 02 §3). The API refuses everyone else anyway (NFR-02). */
+function RequireAdmin({ children }: { children: ReactNode }) {
+  const { me } = useSession();
+  const location = useLocation();
+  if (!me) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  return me.user.isSystemAdmin ? <>{children}</> : <Navigate to="/" replace />;
 }
 
 /** Screens a role may not open (doc 02 §3). The API refuses these requests anyway. */
@@ -49,8 +59,12 @@ export function App() {
     <Routes>
       <Route path="/login" element={me ? <Navigate to="/" replace /> : <LoginPage />} />
       <Route path="/register" element={me ? <Navigate to="/" replace /> : <RegisterPage />} />
-      <Route path="/welcome" element={!me ? <Navigate to="/login" replace /> : me.member ? <Navigate to="/" replace /> : <WelcomePage />} />
+      <Route path="/welcome" element={!me ? <Navigate to="/login" replace /> : me.member || me.user.isSystemAdmin ? <Navigate to="/" replace /> : <WelcomePage />} />
       <Route path="/invite/:token" element={me ? <InviteLinkPage /> : <Navigate to="/login" replace />} />
+      <Route path="/reset/:token" element={<ResetPasswordPage />} />
+      <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
+        <Route index element={<AdminPage />} />
+      </Route>
       <Route element={<RequireFamily><Layout /></RequireFamily>}>
         <Route index element={<DashboardPage />} />
         <Route path="transactions" element={<TransactionsPage />} />

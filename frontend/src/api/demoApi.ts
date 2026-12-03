@@ -27,6 +27,8 @@ import {
   ApiError,
   type Account,
   type AccountType,
+  type AdminAuditEntry,
+  type AdminUser,
   type AuditEntry,
   type Budget,
   type Category,
@@ -41,6 +43,7 @@ import {
   type MonthlySummary,
   type Notification,
   type NotificationType,
+  type ResetLink,
   type Transaction,
   type TransactionFilter,
   type TransactionInput,
@@ -121,6 +124,15 @@ function ctx(d: Db): Ctx {
   if (!member) throw new ApiError(403, 'Create a family or accept an invitation first');
   return { user, member, familyId: member.familyId, role: member.role };
 }
+
+/** The system administrator (doc 02 §2.4): a flag on the user, not a family role (doc 10 §3.2). */
+function adminUser(d: Db): DbUser {
+  const user = sessionUser(d);
+  if (!user.isSystemAdmin) throw forbidden();
+  return user;
+}
+
+const RESET_LINK_HOURS = 24; // FR-03
 
 function requireRole(c: Ctx, roles: MemberRole[], msg?: string) {
   if (!roles.includes(c.role)) throw forbidden(msg);
@@ -476,6 +488,7 @@ export const demoApi = {
       { email: 'daulet@mail.kz', label: 'Daulet · Adult' },
       { email: 'aidar@mail.kz', label: 'Aidar · Child' },
       { email: 'saule@mail.kz', label: 'Saule · invited' },
+      { email: 'admin@mail.kz', label: 'System administrator' },
     ];
   },
 
@@ -488,7 +501,7 @@ export const demoApi = {
       const m = activeMemberOf(d, user.userId);
       const family = m ? d.families.find((f) => f.familyId === m.familyId)! : null;
       return {
-        user: { userId: user.userId, email: user.email, fullName: user.fullName },
+        user: { userId: user.userId, email: user.email, fullName: user.fullName, isSystemAdmin: user.isSystemAdmin },
         family: family ? { familyId: family.familyId, name: family.name, baseCurrency: family.baseCurrency } : null,
         member: m ? toMember(d, m) : null,
       };
@@ -501,7 +514,6 @@ export const demoApi = {
       const user = d.users.find((u) => u.email === e);
       const wrong = new ApiError(401, 'Email or password is incorrect');
       if (!user) throw wrong;
-      if (!user.isActive) throw new ApiError(403, 'Your account has been blocked');
       if (user.lockedUntil && user.lockedUntil > nowIso()) {
         throw new ApiError(423, `Too many failed attempts. Try again after ${new Date(user.lockedUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`);
       }
@@ -513,6 +525,8 @@ export const demoApi = {
         }
         return wrong;
       }
+      // Checked only after the right password, so a stranger cannot learn which emails are blocked (doc 10 §4, FR-39).
+      if (!user.isActive) throw new ApiError(403, 'Your account has been blocked');
       user.failedLoginCount = 0;
       user.lockedUntil = null;
       d.sessionUserId = user.userId;
@@ -537,8 +551,11 @@ export const demoApi = {
         fullName: fullName.trim(),
         passwordHash: await hashPassword(e, password),
         isActive: true,
+        isSystemAdmin: false,
         failedLoginCount: 0,
         lockedUntil: null,
+        resetTokenHash: null,
+        resetTokenExpiresAt: null,
         privacyAcceptedAt: nowIso(),
       };
       d.users.push(user);
@@ -555,6 +572,7 @@ export const demoApi = {
   createFamily: (name: string) =>
     write((d) => {
       const user = sessionUser(d);
+      if (user.isSystemAdmin) throw forbidden(); // doc 02 §3: the administrator does not create a family
       if (activeMemberOf(d, user.userId)) throw new ApiError(409, 'You already belong to a family'); // BR-17
       if (!name.trim()) throw bad('Enter a family name');
       const familyId = nextId(d);
@@ -1132,7 +1150,104 @@ export const demoApi = {
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.logId - a.logId)
         .map((a) => ({ logId: a.logId, actorName: d.users.find((u) => u.userId === a.actorUserId)?.fullName ?? '—', entityType: a.entityType, entityId: a.entityId, action: a.action, summary: a.summary, createdAt: a.createdAt }));
     }),
+
+  // ---- system administrator (FR-03, FR-39, UC-12, US-20)
+  // Account data only: the administrator never sees a family's money (US-20.3). Every action is audited
+  // with family_id NULL (doc 07); the block reason is kept in the audit entry.
+
+  /** UC-12 step 1: find users by (part of) their email. */
+  adminUsers: (email = '') =>
+    read((d): AdminUser[] => {
+      adminUser(d);
+      const q = email.trim().toLowerCase();
+      return d.users
+        .filter((u) => u.email.includes(q))
+        .sort((a, b) => a.email.localeCompare(b.email))
+        .map((u) => ({ userId: u.userId, email: u.email, fullName: u.fullName, isActive: u.isActive, isSystemAdmin: u.isSystemAdmin, createdAt: u.privacyAcceptedAt }));
+    }),
+
+  /** UC-12 steps 2–3: is_active = false; works at the user's next request (sessionUser checks it). */
+  blockUser: (userId: number, reason: string) =>
+    write((d) => {
+      const admin = adminUser(d);
+      const r = reason.trim();
+      if (!r || r.length > 500) throw bad('Enter a reason for blocking (up to 500 characters)');
+      const user = d.users.find((u) => u.userId === userId);
+      if (!user) throw notFound('User');
+      if (user.isSystemAdmin) throw bad('A system administrator cannot be blocked');
+      if (!user.isActive) throw new ApiError(409, 'This account is already blocked');
+      user.isActive = false;
+      platformAudit(d, admin, user, 'BLOCK', `Blocked ${user.email}: ${r}`, { isActive: true }, { isActive: false, reason: r });
+    }),
+
+  /** UC-12 alternative flow 2a. */
+  unblockUser: (userId: number) =>
+    write((d) => {
+      const admin = adminUser(d);
+      const user = d.users.find((u) => u.userId === userId);
+      if (!user) throw notFound('User');
+      if (user.isActive) throw new ApiError(409, 'This account is not blocked');
+      user.isActive = true;
+      platformAudit(d, admin, user, 'UNBLOCK', `Unblocked ${user.email}`, { isActive: false }, { isActive: true });
+    }),
+
+  /** UC-12 alternative flow 2b / FR-03: shown once, only the hash is kept, a new link replaces the old one. */
+  createResetLink: (userId: number) =>
+    write(async (d): Promise<ResetLink> => {
+      const admin = adminUser(d);
+      const user = d.users.find((u) => u.userId === userId);
+      if (!user) throw notFound('User');
+      const token = randomToken();
+      const expiresAt = new Date(Date.now() + RESET_LINK_HOURS * 3_600_000).toISOString();
+      user.resetTokenHash = await sha256(token);
+      user.resetTokenExpiresAt = expiresAt;
+      platformAudit(d, admin, user, 'UPDATE', `Password-reset link created for ${user.email}`, null, { resetLinkCreated: true, expiresAt });
+      return { link: `${location.origin}/reset/${token}`, expiresAt };
+    }),
+
+  /** The user opens the link and sets a new password (FR-03). No login needed: the user cannot log in. */
+  resetPassword: (token: string, newPassword: string) =>
+    write(async (d) => {
+      const hash = await sha256(token);
+      const user = d.users.find((u) => u.resetTokenHash === hash);
+      if (!user || !user.resetTokenExpiresAt || user.resetTokenExpiresAt <= nowIso()) throw bad('This link is not valid or has expired');
+      if (newPassword.length < 8 || !/[A-Za-zА-Яа-яЁё]/.test(newPassword) || !/\d/.test(newPassword)) {
+        throw bad('Password must be at least 8 characters and contain a letter and a digit');
+      }
+      user.passwordHash = await hashPassword(user.email, newPassword);
+      user.resetTokenHash = null;
+      user.resetTokenExpiresAt = null;
+      user.failedLoginCount = 0;
+      user.lockedUntil = null;
+      platformAudit(d, user, user, 'UPDATE', `Password changed with a reset link by ${user.email}`, null, { passwordResetWithLink: true });
+    }),
+
+  /** Platform audit entries (family_id NULL): who did what to which account, no money (doc 02 §3). */
+  adminAuditLog: () =>
+    read((d): AdminAuditEntry[] => {
+      adminUser(d);
+      return d.audit
+        .filter((a) => a.familyId === null && a.entityType === 'USER')
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.logId - a.logId)
+        .map((a) => ({
+          logId: a.logId,
+          actorName: d.users.find((u) => u.userId === a.actorUserId)?.fullName ?? '—',
+          userEmail: d.users.find((u) => u.userId === a.entityId)?.email ?? '—',
+          event: adminEvent(a),
+          reason: a.action === 'BLOCK' ? ((a.newValue as { reason?: string } | null)?.reason ?? null) : null,
+          createdAt: a.createdAt,
+        }));
+    }),
 };
+
+function adminEvent(a: DbAudit): AdminAuditEntry['event'] {
+  if (a.action === 'BLOCK' || a.action === 'UNBLOCK') return a.action;
+  return (a.newValue as { passwordResetWithLink?: boolean } | null)?.passwordResetWithLink ? 'PASSWORD_RESET' : 'RESET_LINK';
+}
+
+function platformAudit(d: Db, actor: DbUser, user: DbUser, action: DbAudit['action'], summary: string, oldValue: unknown, newValue: unknown) {
+  d.audit.push({ logId: nextId(d), familyId: null, actorUserId: actor.userId, entityType: 'USER', entityId: user.userId, action, summary, oldValue, newValue, createdAt: nowIso() }); // BR-27: append only
+}
 
 function toInvitation(d: Db, i: Db['invitations'][number]): Invitation {
   const family = d.families.find((f) => f.familyId === i.familyId)!;

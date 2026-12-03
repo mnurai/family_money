@@ -24,6 +24,7 @@ import { Celebrations, LevelChip, levelName, useLevel } from './Achievements';
 import { TransactionForm, type TxDraft } from './TransactionForm';
 import { translateApiMessage, useI18n } from '../i18n';
 import { LangSwitch } from './LangSwitch';
+import { setLoginNotice } from '../pages/Auth';
 import { Avatar } from './ui';
 
 const TxDialog = createContext<(draft?: TxDraft) => void>(() => {});
@@ -126,7 +127,7 @@ function TopbarLevel() {
   );
 }
 
-function DemoBanner() {
+export function DemoBanner() {
   const { refresh } = useSession();
   const { t } = useI18n();
   return (
@@ -144,7 +145,7 @@ function DemoBanner() {
   );
 }
 
-function useOutside(ref: React.RefObject<HTMLElement | null>, onOutside: () => void, active: boolean) {
+export function useOutside(ref: React.RefObject<HTMLElement | null>, onOutside: () => void, active: boolean) {
   useEffect(() => {
     if (!active) return;
     const h = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && onOutside();
@@ -202,15 +203,23 @@ function Notifications() {
   );
 }
 
-function UserMenuItems({ onDone }: { onDone: () => void }) {
-  const { refresh } = useSession();
-  const { user } = useMember();
+/** Demo user switch, language and logout. Needs only a logged-in user, so the admin shell uses it too. */
+export function UserMenuItems({ onDone }: { onDone: () => void }) {
+  const { refresh, me } = useSession();
+  const user = me!.user;
   const { t } = useI18n();
   const navigate = useNavigate();
 
   async function switchTo(email: string) {
     await api.logout();
-    await api.login(email, 'demo1234');
+    try {
+      await api.login(email, 'demo1234');
+    } catch (e) {
+      // For example a blocked demo user (FR-39): the login screen shows why.
+      setLoginNotice((e as Error).message);
+      await refresh();
+      return;
+    }
     await refresh();
     onDone();
     navigate('/');

@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import database
 from app.routers.api import router as api_router
+from app.routes_admin import admin_router, reset_router
 from app.routes_auth import install_auth
 from app.routes_children import router as children_router
 from app.security import get_db
@@ -44,6 +45,8 @@ def create_app() -> FastAPI:
     install_auth(app)  # /auth/* and the real get_current_principal (NFR-05)
     app.include_router(children_router)
     app.include_router(api_router)
+    app.include_router(admin_router)  # system administrator (FR-03, FR-39)
+    app.include_router(reset_router)  # password-reset link (FR-03)
 
     @app.get("/health")
     def health_check():

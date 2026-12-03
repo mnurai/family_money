@@ -1,7 +1,7 @@
 // UC-01 steps 1–3 (register), FR-02 (login), NFR-06 (lock-out), NFR-07 (privacy notice).
 
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeftRight, Gauge, Lock, Mail, ShieldCheck, User, Wallet } from 'lucide-react';
 import { api } from '../api';
 import { DEMO_PASSWORD } from '../api/demoStore';
@@ -9,6 +9,17 @@ import { LangSwitch } from '../components/LangSwitch';
 import { ErrorAlert, Field } from '../components/ui';
 import { useI18n } from '../i18n';
 import { useSession } from '../state/session';
+
+// A message to show once on the login screen, e.g. when a demo user switch fails because the user is blocked (FR-39).
+let loginNotice: string | null = null;
+export function setLoginNotice(message: string) {
+  loginNotice = message;
+}
+function takeLoginNotice(): string | null {
+  const m = loginNotice;
+  loginNotice = null;
+  return m;
+}
 
 function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = useI18n();
@@ -45,7 +56,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(takeLoginNotice);
   const [busy, setBusy] = useState(false);
 
   async function login(e: string, p: string) {
@@ -183,6 +194,61 @@ export function RegisterPage() {
       <p className="small">
         {t('auth.haveAccount')} <Link to="/login" style={{ fontWeight: 600 }}>{t('auth.login')}</Link>
       </p>
+    </AuthLayout>
+  );
+}
+
+/** FR-03: the user opens the one-time link from the administrator and sets a new password (UC-12 2b). */
+export function ResetPasswordPage() {
+  const { t } = useI18n();
+  const { token = '' } = useParams();
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await api.resetPassword(token, password);
+      setDone(true);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <AuthLayout>
+      {done ? (
+        <>
+          <div>
+            <h1>{t('reset.doneTitle')}</h1>
+            <p className="muted" style={{ marginTop: 4 }}>{t('reset.doneText')}</p>
+          </div>
+          <Link to="/login" className="btn btn-primary btn-block">{t('reset.toLogin')}</Link>
+        </>
+      ) : (
+        <>
+          <div>
+            <h1>{t('reset.title')}</h1>
+            <p className="muted" style={{ marginTop: 4 }}>{t('reset.subtitle')}</p>
+          </div>
+          <form className="stack" onSubmit={submit}>
+            <Field label={t('reset.newPassword')} hint={t('auth.passwordHint')}>
+              <div className="input-wrap">
+                <Lock size={16} className="prefix" />
+                <input className="input" type="password" autoComplete="new-password" required autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
+              </div>
+            </Field>
+            <ErrorAlert message={error} />
+            <button className="btn btn-primary btn-block" disabled={busy}>{busy ? t('reset.saving') : t('reset.save')}</button>
+          </form>
+          <p className="small"><Link to="/login">{t('reset.toLogin')}</Link></p>
+        </>
+      )}
     </AuthLayout>
   );
 }
