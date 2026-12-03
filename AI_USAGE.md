@@ -17,7 +17,7 @@ How the team used AI tools in this project, for what, and what we checked or cha
 | Tool | Who used it | Used for |
 |---|---|---|
 | Claude Code (Anthropic), in the terminal and the desktop app | `mnurai` | Web app code and tests, documentation drafts, reviewing pull requests, repository clean-up (details below) |
-| TODO | TODO | TODO |
+| ChatGPT (OpenAI), this conversation | `NuradinAlinurKBTU` | Backend review, integration of invitation and HTTP-hardening work, test additions, and drafting security/demo documentation (details below) |
 
 ## By member
 
@@ -56,7 +56,20 @@ I used **Claude Code** in several sessions on 6, 13 – 20 and 30 November and o
 
 ### `NuradinAlinurKBTU` — Architecture & Security
 
-TODO: tools, what for, what you checked or changed.
+I used **ChatGPT (OpenAI)** in this conversation to review the complete project snapshot and the separate `fbt-update-v2.zip` feature snapshot, then to integrate and harden the invitation and HTTP-security work.
+
+| Work | Pull request | What the AI helped with | What I must verify / decide |
+|---|---|---|---|
+| Review of the backend and security implementation | Not created yet | Compared the full project with the separate invitation/security files; checked the auth and permission integration; identified that the full snapshot did not yet include the invitation router or HTTP middleware | I reviewed the findings and must inspect the final diff before committing |
+| Invitation feature integration (FR-06, FR-07, BR-17, BR-19) | Not created yet | Integrated invitation models, routes and service; added PostgreSQL enum mappings, owner/user row locking, expiry handling and a partial unique index migration | Run the migrations against the team's PostgreSQL database and verify invitation flows in the actual deployment |
+| HTTP hardening and child-facing demo restrictions (NFR-04, NFR-06, BR-10) | Not created yet | Integrated security headers and rate limiting; changed the limiter to a shared per-IP budget across protected endpoints, added inactive-key cleanup, clarified trusted-proxy requirements, and hid the family-wide transaction journal from the Child demo UI while preserving BR-10 scoped backend reads | Confirm production proxy configuration overwrites `X-Forwarded-For`; use Redis/shared storage if deploying multiple workers |
+| Tests and documentation | Not created yet | Added invitation/security tests and updated architecture/security documentation and the migration list | Re-run backend tests after any local changes; check frontend/backend integration and the final demo |
+
+**What I checked:** the integrated backend test suite passed locally: **295 passed**. This was a SQLite/unit-test run; it is not a PostgreSQL integration test and does not prove the frontend is connected to the backend.
+
+**Limitations still to verify:** the ZIP snapshots do not contain `.git` history, so I could not verify Nuradin's branch names, commit SHAs or personal pull-request links. Add the real PR/commit links after checking GitHub; do not invent them. The team should also decide how to record privacy-notice acceptance (`privacy_accepted_at`, NFR-07), which remains an open point in the architecture document.
+
+**AI output and responsibility:** I reviewed the suggested changes and used the test results as a check. I remain responsible for reading the final diff, running the PostgreSQL migrations, and making the commits/PR under my GitHub account.
 
 ### `gulyakrutaya` — Data & Database
 

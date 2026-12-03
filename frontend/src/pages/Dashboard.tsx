@@ -72,7 +72,7 @@ export function DashboardPage() {
   const { data } = useLoad(async () => {
     const [summary, recent, budgets, goals, total, badges] = await Promise.all([
       api.summary(from, to),
-      api.transactions({}),
+      isGrownUp ? api.transactions({}) : Promise.resolve([]),
       isGrownUp ? api.budgets(month) : Promise.resolve([]),
       isGrownUp ? api.goals() : Promise.resolve([]),
       isGrownUp ? api.familyTotal() : Promise.resolve(null), // BR-13: never for a child
@@ -155,7 +155,7 @@ export function DashboardPage() {
             )}
           </div>
 
-          <div className="card">
+          {isGrownUp && <div className="card">
             <div className="card-head">
               <h2>{t('dashboard.recent')}</h2>
               <Link to="/transactions" className="btn btn-ghost btn-sm">{t('dashboard.allTransactions')} <ChevronRight size={14} /></Link>
@@ -169,7 +169,7 @@ export function DashboardPage() {
                 data.recent.map((tx) => <TxRow key={tx.transactionId} tx={tx} refData={refData} />)
               )}
             </div>
-          </div>
+          </div>}
         </div>
 
         <div className="stack" style={{ gap: 16 }}>

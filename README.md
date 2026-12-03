@@ -41,7 +41,7 @@ Aim, objectives, competitors and SWOT: [docs/12](docs/12-aim-and-objectives.md),
 
 | Component | Status | Where to see it |
 |---|---|---|
-| 5+ functions | ✅ Works in the web app: register and log in, accounts and balances, record income / expense / transfer, budgets with alerts, savings goals, reports with CSV export, notifications, audit log, members and invitations, gamification. The web app runs on an in-browser demo API; the FastAPI backend has auth, accounts, transactions and child limits, but is not yet connected to the web app | `frontend/`, `app/` |
+| 5+ functions | ✅ Works in the web app: register and log in, accounts and balances, record income / expense / transfer, budgets with alerts, savings goals, reports with CSV export, notifications, audit log, members and invitations, gamification. The web app runs on an in-browser demo API; the FastAPI backend has auth, accounts, transactions, child limits, admin actions and invitation endpoints, but is not yet connected to the web app | `frontend/`, `app/` |
 | Multi-language | ✅ Works: Kazakh, Russian and English, switch in the top bar | `frontend/src/i18n/` |
 | Search | ✅ Works in the web app: transaction list searched by description and filtered by period, type, account, category and member (FR-21). The backend `/transactions` endpoint has no search yet | Transactions screen |
 | Admin panel | ✅ Works in the web app and the API ([PR #21](https://github.com/mnurai/family_money/pull/21)): the system administrator searches users by email, blocks them with a reason, unblocks them and creates one-time password-reset links (FR-03, FR-39). Demo login: `admin@mail.kz` | `/admin` screen, `app/routes_admin.py` |
@@ -74,7 +74,7 @@ for f in db/migrations/V*.sql; do psql -d fbt -v ON_ERROR_STOP=1 -f "$f"; done  
 DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/fbt \
 SESSION_SECRET=any-random-string-of-32-or-more-characters \
 COOKIE_SECURE=0 \
-uvicorn app.main:app --reload   # http://localhost:8000, API docs at /docs
+uvicorn app.main:app --reload   # http://localhost:8000, API docs are disabled by default; set ENABLE_DOCS=1 to enable /docs
 ```
 
 The variables are listed in [`.env.example`](.env.example). Seed data: [`seed/`](seed/README.md).
@@ -97,7 +97,7 @@ See [bot/README.md](bot/README.md).
 | `app/` | Backend source: FastAPI app, routes, services (business rules), models |
 | `frontend/` | Web app source: React + TypeScript + Vite |
 | `bot/` | Telegram bot source |
-| `db/migrations/` | PostgreSQL schema migrations `V1` – `V4`; `V1` also inserts the seed data |
+| `db/migrations/` | PostgreSQL schema migrations `V1` – `V5`; `V1` also inserts the seed data |
 | `seed/` | Where the demo data is and how to load it |
 | `docs/` | Analysis and requirements, diagrams, aim and objectives, competitors and SWOT |
 | `tests/` | Backend and bot tests (pytest) |
@@ -127,6 +127,8 @@ All analysis and requirements documents are in [`docs/`](docs/README.md):
 | [Diagrams](docs/diagrams/) | [Use case](docs/diagrams/use-case-diagram.md), context, DFD, activity, state and [ER](docs/diagrams/erd.md) diagrams |
 
 How we used AI tools: [AI_USAGE.md](AI_USAGE.md).
+
+Nuradin's individual contribution report: [docs/nuradin-personal-report.md](docs/nuradin-personal-report.md). Demo runbook: [docs/nuradin-demo-checklist.md](docs/nuradin-demo-checklist.md).
 
 ## Technology stack
 

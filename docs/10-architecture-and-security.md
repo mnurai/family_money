@@ -3,22 +3,22 @@
 | | |
 |---|---|
 | **Document owner** | Nuradin Alinur — Architecture & Security |
-| **Version** | 1.2 (draft for team review) |
-| **Date** | 2026-11-06 |
+| **Version** | 1.4 |
+| **Date** | 2026-12-03 |
 
 This document details the system's technology stack, core architecture components, role-based access control (RBAC), and authentication/security protocols (NFR-01 – NFR-07, FR-03, FR-06). The architecture diagram is located in [diagrams/architecture.md](diagrams/architecture.md).
 
 ## 1. Technology stack
 
-PostgreSQL is decided (D-4). The code in `app/` and `requirements.txt` already uses FastAPI, SQLAlchemy, psycopg and pytest, so the stack below matches what the team is building. Items marked *not yet in the project* are still to be added.
+PostgreSQL is decided (D-4). The code in `app/` and `requirements.txt` already uses FastAPI, SQLAlchemy, psycopg and pytest, so the stack below matches what the team is building. Section 8 lists what is implemented and what is still open.
 
 | Layer | Choice | Why |
 |---|---|---|
 | Database | PostgreSQL | Decision D-4 |
 | Backend API | Python + FastAPI | Short code, automatic API docs, easy to test |
 | Database access | SQLAlchemy 2 + psycopg | Already in `requirements.txt` |
-| Migrations | Alembic (not yet in the project) | CLAUDE.md says the schema changes only through migrations; owner: Gulnaz |
-| Password hashing | Argon2id (`argon2-cffi`) or bcrypt (not yet in the project) | NFR-01 |
+| Migrations | Plain SQL files `db/migrations/V1…V5` applied in order (a tool such as Alembic is still open) | CLAUDE.md says the schema changes only through migrations; owner: Gulnaz |
+| Password hashing | Argon2id (`argon2-cffi`) | NFR-01, implemented |
 | Frontend | React + TypeScript + Vite in `frontend/` (owner: Nuray Mukhambet) | NFR-14 (from 360 px wide); runs on a demo API until the backend endpoints exist |
 | Scheduler | A daily job (APScheduler or cron) that calls the service layer | FR-23, BR-26 |
 | Tests | pytest, test names by rule ID (`test_br10_...`) | NFR-18, CLAUDE.md |
@@ -60,6 +60,7 @@ One table in code (`app/services/permissions.py`), one place to change. Conditio
 | Edit / delete transaction | ✅ any | 🔸 | ❌ | ❌ | Adult: only if `created_by` is the user (BR-11) |
 | Categories, recurring rules, budgets, goals | ✅ | ✅ | ❌ | ❌ | |
 | Reports (own data) | ✅ | ✅ | 🔸 | ❌ | Child: all transactions on shared accounts (BR-10) |
+| Family-wide transaction journal screen (web demo) | ✅ | ✅ | ❌ | ❌ | Child has no family-wide journal screen; backend transaction reads remain scoped to shared accounts (BR-10) |
 | Family reports, family total balance | ✅ | ✅ | ❌ | ❌ | Never shown to a Child (D-2, BR-13) |
 | Export CSV | ✅ | ✅ | ❌ | ❌ | |
 | View audit log | ✅ own family | ❌ | ❌ | 🔸 | Admin: metadata only, no transaction content |
@@ -68,6 +69,7 @@ One table in code (`app/services/permissions.py`), one place to change. Conditio
 ### 3.3 Rules that are easy to forget
 
 - **Child and accounts:** besides the role, the server checks ACCOUNT_ACCESS for the account used in the request. This applies to listing accounts, recording a transaction, and reading reports (a child's report contains all transactions on their shared accounts, BR-10).
+- **Child and transaction history:** the web demo hides the family-wide transaction journal and its recent-activity list from a Child. The backend `GET /api/v1/transactions` continues to follow BR-10 and returns only transactions tied to accounts shared with that Child; this is not the full family journal.
 - **System Administrator** is a flag on the user (`is_system_admin`), not a family role. Admin endpoints are separate from family endpoints, and the admin has no access to transaction content (privacy).
 - **Blocked users:** `is_active` is read from the database on every request, so a block works immediately, not after the session ends.
 - **Audit log** is append-only (BR-27): the application account in PostgreSQL gets INSERT and SELECT on it, but not UPDATE or DELETE.
@@ -82,11 +84,21 @@ One table in code (`app/services/permissions.py`), one place to change. Conditio
 | Lock-out | After 5 failed attempts `locked_until = now + 15 minutes`. A successful login resets `failed_login_count`. While locked, even the correct password is refused. Both columns already exist in USER. | NFR-06 |
 | Session | A signed token (JWT) in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie, valid 30 minutes. On every request the server issues a fresh one, so it expires after 30 minutes of **inactivity**. | NFR-05 |
 | Blocked user | Login and every later request are refused with "Your account has been blocked". | FR-39 |
-| Transport | HTTPS only in deployment. | NFR-04 |
+| Transport | HTTPS only in deployment. The API sends `Strict-Transport-Security` unless `COOKIE_SECURE=0` (local http). | NFR-04 |
+| Brute force | Besides the per-account lock-out, `POST /auth/login`, `/auth/register`, `/auth/reset-password`, `/invitations/accept` and `/invitations/decline` accept at most 10 requests per minute per IP address (HTTP 429). Counters are in memory, per server process. | NFR-06 |
 | Secrets | Signing key and database password come from environment variables. `.env` is never committed. | CLAUDE.md |
 | Personal data | A privacy notice must be accepted at registration. | NFR-07 |
 
+**CSRF note:** the session cookie uses `SameSite=Lax`, and CORS credentials are restricted to configured origins. There is no separate synchronizer CSRF token in this version. This is a documented limitation to revisit if the frontend/API deployment changes to a cross-site cookie setup.
+
 **Known limit of v1:** a signed token cannot be cancelled before it expires. After a password change (FR-04), an old token can still work for up to 30 minutes. For a student project this is acceptable. A server-side sessions table would fix it, but needs a new table.
+
+### 4.1 Hardening of every response (`app/security_http.py`)
+
+- Headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` (answers hold private family data).
+- `/docs`, `/redoc` and `/openapi.json` are off unless `ENABLE_DOCS=1` (development only).
+- The limiter uses the connection IP by default. `X-Forwarded-For` is trusted only with `TRUST_PROXY=1`; the reverse proxy must overwrite the incoming header itself, not merely append to it. The current in-memory limiter shares one 10-per-minute budget across protected endpoints for each IP and removes inactive counters. Each worker process still has its own counters; use Redis or another shared store for multiple workers.
+- SQL injection: all database access goes through SQLAlchemy with bound parameters; the code has no SQL built from strings.
 
 ## 5. Tokens: invitation links and password-reset links
 
@@ -104,7 +116,7 @@ Both tokens are random secrets. They are shown **once** and only a **hash** is k
 | Effects | Audit entry; notification to the Owner (INVITE_ACCEPTED / INVITE_DECLINED) | Audit entry; `failed_login_count` and `locked_until` are reset |
 | Errors | Expired invitation: "This invitation has expired, ask the family owner for a new one" (UC-02, 6a). Used or unknown token: "This link is not valid or has expired". | Expired, used or unknown token: "This link is not valid or has expired" |
 
-The link has the form `https://<site>/invite/<token>` and `https://<site>/reset/<token>`. Tokens must never be written to logs. Attempts on the token pages are rate-limited, for example 10 per minute per IP address.
+The link has the form `https://<site>/invite/<token>` and `https://<site>/reset/<token>`. The web app reads the token from the page address and sends it to the API **in the request body** (`POST /invitations/accept`, `POST /auth/reset-password`), so it never appears in an API URL or access log. Tokens must never be written to logs or the audit log. POST requests to login, registration, reset-password, invitation accept and invitation decline share a 10-per-minute limit per client IP (section 4).
 
 ## 6. Open points for the team
 
@@ -128,3 +140,24 @@ Examples of tests that follow from this document (names by rule ID):
 - `test_fr03_reset_link_works_once_and_expires_after_24h`
 - `test_br19_invitation_expires_after_7_days`
 - `test_fr39_blocked_user_refused_immediately`
+
+## 8. Implementation status (2026-12-03)
+
+| Area | Status | Code | Tests |
+|---|---|---|---|
+| Register, login, lock-out, 30-minute session, role read from the database on every request | Done | `app/services/auth.py`, `app/routes_auth.py` | `tests/test_auth.py` |
+| Permission matrix, `require(...)` | Done | `app/services/permissions.py`, `app/security.py` | `tests/test_permissions.py` |
+| Child access to accounts, child spending limit | Done | `app/services/child_access.py`, `child_limits.py` | `tests/test_child_access.py`, `test_child_limits.py` |
+| Block / unblock user (FR-39), admin reset link and password reset (FR-03) | Done | `app/services/admin.py`, `app/routes_admin.py` | `tests/test_admin.py` |
+| Invitations: create, replace, accept, decline, 7 days, hashed token (FR-06, FR-07, BR-19) | Done in integrated snapshot; PostgreSQL migration V5 still needs to be applied | `app/services/invitations.py`, `app/routes_invitations.py`, `app/models_invites.py`, `db/migrations/V5__pending_invitation_unique_index.sql` | `tests/test_invitations.py` |
+| Rate limit per IP, security headers, closed API docs | Done in integrated snapshot; counters are process-local | `app/security_http.py`, `app/main.py` | `tests/test_security_http.py` |
+| Create family, remove member, change role, transfer ownership (BR-17, BR-18) | **Open** | — | — |
+| View audit log endpoint (FR-37) | **Open** | — | — |
+| Edit / delete a transaction with the BR-11 check | **Open** | — | — |
+| Audit log append-only at database level (BR-27: INSERT and SELECT only for the application account) | **Open**, owner: Gulnaz | migration | — |
+| `privacy_accepted_at` (open point 3, NFR-07) | **Open**, owner: Gulnaz | migration | — |
+| Telegram bridge `bot/web.py` uses a shared key instead of the session | **Open**, demo-grade, owner: Kairat | — | — |
+| Revoke the Telegram bot token that is still in the git history | **Open**, owner: Kairat | — | — |
+
+
+**Verification note (2026-12-03):** after integrating the invitation and HTTP-security files into the full project snapshot, the local backend suite reported **296 passed**. The run used SQLite/unit tests. PostgreSQL migration execution, multi-worker rate-limit behavior, and end-to-end frontend/backend integration remain to be verified in the team's environment.

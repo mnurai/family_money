@@ -67,7 +67,7 @@ export function App() {
       </Route>
       <Route element={<RequireFamily><Layout /></RequireFamily>}>
         <Route index element={<DashboardPage />} />
-        <Route path="transactions" element={<TransactionsPage />} />
+        <Route path="transactions" element={<RequireRole roles={['OWNER', 'ADULT']}><TransactionsPage /></RequireRole>} />
         <Route path="accounts" element={<AccountsPage />} />
         <Route path="budgets" element={<RequireRole roles={['OWNER', 'ADULT']}><BudgetsPage /></RequireRole>} />
         <Route path="goals" element={<RequireRole roles={['OWNER', 'ADULT']}><GoalsPage /></RequireRole>} />

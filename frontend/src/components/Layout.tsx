@@ -39,7 +39,7 @@ export function Layout() {
   // Children see only what doc 02 §3 allows them.
   const nav = [
     { to: '/', label: t('nav.overview'), icon: House, show: true },
-    { to: '/transactions', label: t('nav.transactions'), icon: ListOrdered, show: true },
+    { to: '/transactions', label: t('nav.transactions'), icon: ListOrdered, show: isGrownUp },
     { to: '/accounts', label: t('nav.accounts'), icon: Wallet, show: true },
     { to: '/budgets', label: t('nav.budgets'), icon: Gauge, show: isGrownUp },
     { to: '/goals', label: t('nav.goals'), icon: Target, show: isGrownUp },
