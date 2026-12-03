@@ -29,7 +29,7 @@ I used **Claude Code** in several sessions on 6, 13 – 20 and 30 November and o
 
 | Work | Pull request | What the AI did | What I decided, checked or changed |
 |---|---|---|---|
-| First requirements documents (docs 01 – 09, diagrams) and aligning doc 10 | #1, #3 (5 Nov) | No Claude Code session (my local history starts on 6 Nov). TODO: if I used an AI chat for drafts, write it here | I wrote the documents and made decisions D-1 – D-4 with the team |
+| First requirements documents (docs 01 – 09, diagrams) and aligning doc 10 | #1, #3 (5 Nov) | **No AI.** I did not use Claude Code or any AI chat for these | I wrote the documents and made decisions D-1 – D-4 with the team |
 | Checking the repository and the docs; resolving the test-plan findings I-1 – I-13 (doc 11 §10) | #5, #6 (6 Nov) | Read the repo and the docs, listed inconsistencies, drafted the doc changes | I chose the answers to the open questions; I asked the AI to compare MySQL and PostgreSQL, and the team kept PostgreSQL (D-4) |
 | Fixing Aziza's PR "record income, expenses and transfers" | #4 (6 Nov) | Fixed the review points in my name: saving transactions and BR-03 – BR-10 | I asked for the fix and merged after the tests passed |
 | The web app: all main screens on a demo API | #8 (6 Nov) | I first asked it to follow our Figma prototype, then decided against it and asked it to design the screens itself. It wrote the React app, the demo API and the tests | I chose the approach; the build and the frontend tests passed before the PR |
@@ -46,7 +46,7 @@ I used **Claude Code** in several sessions on 6, 13 – 20 and 30 November and o
 | End-term documents: README, aim and objectives, competitors and SWOT, this file, `seed/`, `.env.example` | #22 (3 Dec) | Drafted them from docs 01 – 03, the code, git history and my session history | I gave the team data (IDs, lecture time, team number); every FR / NFR / BR ID was checked against doc 03. Competitor features still to be re-checked on the official sites |
 | Removing Claude from the contributor list | — (3 Dec) | Rewrote the messages of 4 commits on `main` to remove "Co-Authored-By: Claude" and cleaned 4 PR descriptions. File contents did not change | I asked for it. This file is where the AI work is disclosed instead |
 
-**What AI was not used for:** choosing what to build and in which order, the decisions D-1 – D-4, the choice of gamification features, which review comments to post and which pull requests to approve. The first requirements documents (#1, #3) were written before I started using Claude Code.
+**What AI was not used for:** choosing what to build and in which order, the decisions D-1 – D-4, the choice of gamification features, which review comments to post and which pull requests to approve. The first requirements documents and diagrams (#1, #3) were written without any AI tool.
 
 **Mistakes the AI made and how I found them**
 
