@@ -63,7 +63,7 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Log in as `aigerim@mail.kz` (Owner), `daulet@mail.kz` (Adult), `aidar@mail.kz` (Child) or `admin@mail.kz` (system administrator, after [PR #21](https://github.com/mnurai/family_money/pull/21) is merged), password `demo1234`. "Reset demo" in the user menu restores the starting data. Details: [frontend/README.md](frontend/README.md).
+Log in as `aigerim@mail.kz` (Owner), `daulet@mail.kz` (Adult), `aidar@mail.kz` (Child) or `admin@mail.kz` (system administrator), password `demo1234`. "Reset demo" in the user menu restores the starting data. Details: [frontend/README.md](frontend/README.md).
 
 ### Backend API
 
