@@ -66,6 +66,22 @@ TODO: tools, what for, what you checked or changed.
 
 TODO: tools, what for, what you checked or changed.
 
-### `azizamyrzakhanova24` — Application & Development
 
-TODO: tools, what for, what you checked or changed.
+### `azizamyrzakhanova24` (24B031912) — Application & Development (Backend)
+
+I used **AI (Claude / ChatGPT)** during the development of the backend API, transaction business logic, and server integration. The table lists my core contributions and where AI was involved.
+
+**Where AI was used**
+
+| Work | Pull request | What the AI did | What I decided, checked or changed |
+|---|---|---|---|
+| FastAPI endpoints for accounts and transactions (`app/routers/api.py`) | #4 | Wrote basic CRUD templates for account and transaction routes | Modified the endpoints to enforce NFR-03, ensuring users only access data belonging to their own family group |
+| Transaction business logic (`app/services/transactions.py`) | #4 | Proposed standard database queries for updating balances | Manually implemented rules BR-03 – BR-10 and BR-12 so that transfers between accounts update both balances atomically and are not counted as expenses |
+| CORS configuration and frontend-backend integration (`app/main.py`, `httpApi.ts`) | — | Provided setup snippets for `CORSMiddleware` and `fetch` authorization headers | Configured middleware to connect the live Render backend with the frontend and verified preflight `OPTIONS` requests and headers in Safari Network tools |
+
+**What AI was not used for:** manual testing of the API endpoints via Swagger UI (`/docs`), verifying mathematical accuracy of balance updates in the database, and debugging CORS and network requests in browser developer tools.
+
+**Mistakes the AI made and how I found them**
+
+1. **Treating transfers as expenses.** The AI's initial CRUD logic treated an internal transfer as two disconnected operations (one withdrawal and one deposit), which distorted family expense statistics. I rewrote it as a single transfer operation that updates both account balances without recording an expense (BR-12).
+2. **Generic authentication blocks.** The AI suggested blocking unauthorized requests with a rigid dependency that caused server-side errors and CORS failures in the browser. I adapted it to our permission and session flow so the frontend cleanly receives a `401 Unauthorized` response.
