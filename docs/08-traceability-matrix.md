@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.7 |
-| **Date** | 2026-11-30 |
+| **Version** | 1.8 |
+| **Date** | 2026-12-03 |
 
 The matrix links every requirement to the use case and user story it comes from, the business rules and data it depends on, the team member who implements it and the test that verifies it. **Test case IDs are reserved here; the Testing role fills in the test details and the Status column.**
 
@@ -26,7 +26,7 @@ The matrix links every requirement to the use case and user story it comes from,
 |---|---|:-:|---|---|---|---|---|---|---|
 | FR-01 | Register | M | UC-01 | US-01 | — | USER | AD, AS | TC-01 | ⬜ |
 | FR-02 | Log in / out | M | UC-01 | US-02 | — | USER | AD, AS | TC-02 | ⬜ |
-| FR-03 | Admin-generated password-reset link | S | UC-12 | US-20 | — | USER, AUDIT_LOG | AD, AS | TC-03 | ⬜ |
+| FR-03 | Admin-generated password-reset link | S | UC-12 | US-20 | — | USER, AUDIT_LOG | SA (frontend and API) | TC-03 | 🟨 |
 | FR-04 | Edit profile | S | — | US-21 | — | USER | AD | TC-04 | ⬜ |
 | FR-05 | Create family | M | UC-01 | US-03 | BR-17, BR-18 | FAMILY, FAMILY_MEMBER | AD, DB | TC-05 | ⬜ |
 | FR-06 | Invite member (copyable link) | M | UC-02 | US-04 | BR-19 | INVITATION | AD | TC-06 | ⬜ |
@@ -62,7 +62,7 @@ The matrix links every requirement to the use case and user story it comes from,
 | FR-35 | In-app notifications | S | UC-08 | US-15 | — | NOTIFICATION | AD | TC-35 | ⬜ |
 | FR-37 | Audit log | S | UC-06 | US-11 | BR-27 | AUDIT_LOG | AS, DB | TC-37 | ⬜ |
 | FR-38 | View audit log | C | — | US-26 | BR-27 | AUDIT_LOG | AD | TC-38 | ⬜ |
-| FR-39 | Block / unblock user | S | UC-12 | US-20 | — | USER, AUDIT_LOG | AD, AS | TC-39 | ⬜ |
+| FR-39 | Block / unblock user | S | UC-12 | US-20 | — | USER, AUDIT_LOG | SA (frontend and API) | TC-39 | 🟨 |
 | FR-43 | Achievement badges | S | — | US-27 | BR-12, BR-13, BR-29, BR-30 | TRANSACTION, BUDGET, SAVINGS_GOAL | SA (frontend), AD | TC-43 | 🟨 |
 | FR-44 | Savings-goal milestones | S | UC-10 | US-27 | BR-25, BR-29, BR-30 | SAVINGS_GOAL, ACCOUNT | SA (frontend), AD | TC-44 | 🟨 |
 | FR-45 | Points and levels | S | — | US-28 | BR-29, BR-31 | TRANSACTION, BUDGET, SAVINGS_GOAL | SA (frontend), AD | TC-45 | 🟨 |

@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.4 |
-| **Date** | 2026-11-30 |
+| **Version** | 1.5 |
+| **Date** | 2026-12-03 |
 
 The use case diagram is in [diagrams/use-case-diagram.md](diagrams/use-case-diagram.md).
 
@@ -282,3 +282,6 @@ The use case diagram is in [diagrams/use-case-diagram.md](diagrams/use-case-diag
 **Alternative flow**
 - 2a. "Unblock" → `is_active = true`, audit entry written.
 - 2b. "Generate reset link" (user forgot password, FR-03) → system creates a one-time link valid for 24 hours and shows it to the admin, who passes it to the user; audit entry written.
+- 2c. The selected user is a System Administrator → the system shows "A system administrator cannot be blocked" and changes nothing, so the platform never loses its administrator.
+- 3a. The reason is empty or longer than 500 characters → "Enter a reason for blocking (up to 500 characters)". The reason is kept in the audit entry (`new_value.reason`, doc 07).
+- 4a. The user opens the reset link and sets a new password that follows the password rules (doc 10 §4) → the password changes, the link stops working, a lock-out is cleared and an audit entry is written. An expired, used or replaced link shows "This link is not valid or has expired".
