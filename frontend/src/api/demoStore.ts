@@ -184,6 +184,10 @@ const kzt = (n: number): Tiyn => n * 100;
 /** Demo family built around the personas in docs/02 §4 and the worked example in docs/06. */
 export async function seedDb(): Promise<Db> {
   const now = new Date().toISOString();
+  // Early in the month, "day N of this month" is clamped to today, so a fixed time of day can be later than now.
+  // Pull such times back a few minutes (keeping their order) so seeded rows never sort above new ones (FR-35).
+  const notAfterNow = (iso: string, minutesBefore: number) =>
+    iso < now ? iso : new Date(Date.now() - minutesBefore * 60_000).toISOString();
   const thisMonth = currentMonth();
   const prevMonth = shiftMonth(thisMonth, -1);
   let id = 1;
@@ -278,8 +282,8 @@ export async function seedDb(): Promise<Db> {
       description: p.description ?? null,
       createdBy: by.memberId,
       isDeleted: false,
-      createdAt: `${date}T12:00:00.000Z`,
-      updatedAt: `${date}T12:00:00.000Z`,
+      createdAt: notAfterNow(`${date}T12:00:00.000Z`, 3),
+      updatedAt: notAfterNow(`${date}T12:00:00.000Z`, 3),
     });
   };
   const pm = (day: number) => dayOfMonth(prevMonth, day);
@@ -344,13 +348,13 @@ export async function seedDb(): Promise<Db> {
 
   // This month the family saves together: 100 000 + 50 000 of 200 000 = 75 % (FR-49).
   const familyChallenges: DbFamilyChallenge[] = [
-    { familyChallengeId: next(), familyId: fid, periodMonth: thisMonth, name: 'Save together', targetAmount: kzt(200_000), status: 'ACTIVE', createdBy: aigerim.memberId, createdAt: `${tm(1)}T09:00:00.000Z`, achievedAt: null },
+    { familyChallengeId: next(), familyId: fid, periodMonth: thisMonth, name: 'Save together', targetAmount: kzt(200_000), status: 'ACTIVE', createdBy: aigerim.memberId, createdAt: notAfterNow(`${tm(1)}T09:00:00.000Z`, 4), achievedAt: null },
   ];
 
   const foodAlert = `Food budget is 83 % used (${formatMoney(kzt(50_000))} of ${formatMoney(kzt(60_000))})`;
-  const alertTime = `${tm(4)}T12:01:00.000Z`;
+  const alertTime = notAfterNow(`${tm(4)}T12:01:00.000Z`, 1);
   const housingAlert = `Housing & utilities budget is 80 % used (${formatMoney(kzt(120_000))} of ${formatMoney(kzt(150_000))})`;
-  const housingTime = `${tm(2)}T12:01:00.000Z`;
+  const housingTime = notAfterNow(`${tm(2)}T12:01:00.000Z`, 2);
   const notifications: DbNotification[] = [
     { notificationId: next(), memberId: aigerim.memberId, type: 'BUDGET_80', message: foodAlert, isRead: false, createdAt: alertTime },
     { notificationId: next(), memberId: daulet.memberId, type: 'BUDGET_80', message: foodAlert, isRead: false, createdAt: alertTime },
