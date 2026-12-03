@@ -149,7 +149,7 @@ Examples of tests that follow from this document (names by rule ID):
 | Permission matrix, `require(...)` | Done | `app/services/permissions.py`, `app/security.py` | `tests/test_permissions.py` |
 | Child access to accounts, child spending limit | Done | `app/services/child_access.py`, `child_limits.py` | `tests/test_child_access.py`, `test_child_limits.py` |
 | Block / unblock user (FR-39), admin reset link and password reset (FR-03) | Done | `app/services/admin.py`, `app/routes_admin.py` | `tests/test_admin.py` |
-| Invitations: create, replace, accept, decline, 7 days, hashed token (FR-06, FR-07, BR-19) | Done in integrated snapshot; PostgreSQL migration V5 still needs to be applied | `app/services/invitations.py`, `app/routes_invitations.py`, `app/models_invites.py`, `db/migrations/V5__pending_invitation_unique_index.sql` | `tests/test_invitations.py` |
+| Invitations: create, replace, accept, decline, 7 days, hashed token (FR-06, FR-07, BR-19) | Done; V5 applied and indexes verified on isolated local PostgreSQL test database `fbt_test`; shared environment pending | `app/services/invitations.py`, `app/routes_invitations.py`, `app/models_invites.py`, `db/migrations/V5__pending_invitation_unique_index.sql` | `tests/test_invitations.py` |
 | Rate limit per IP, security headers, closed API docs | Done in integrated snapshot; counters are process-local | `app/security_http.py`, `app/main.py` | `tests/test_security_http.py` |
 | Create family, remove member, change role, transfer ownership (BR-17, BR-18) | **Open** | — | — |
 | View audit log endpoint (FR-37) | **Open** | — | — |
@@ -160,4 +160,4 @@ Examples of tests that follow from this document (names by rule ID):
 | Revoke the Telegram bot token that is still in the git history | **Open**, owner: Kairat | — | — |
 
 
-**Verification note (2026-12-03):** after integrating the invitation and HTTP-security files into the full project snapshot, the local backend suite reported **296 passed**. The run used SQLite/unit tests. PostgreSQL migration execution, multi-worker rate-limit behavior, and end-to-end frontend/backend integration remain to be verified in the team's environment.
+**Verification note (2026-12-03):** after integrating the invitation and HTTP-security files into the full project snapshot, the local backend suite reported **298 passed** using SQLite/unit tests. Migrations V1–V5 were also applied successfully to the isolated local PostgreSQL test database `fbt_test`, and the V5 indexes were verified. The team's shared PostgreSQL environment, multi-worker rate-limit behavior, and end-to-end frontend/backend integration remain to be verified.

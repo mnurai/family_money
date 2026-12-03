@@ -74,26 +74,29 @@ python -m pytest -q
 
 **Result: 298 passed.**
 
-The run used SQLite and automated unit/API tests. It does not replace running the migrations on PostgreSQL or checking the application in the team's deployed environment. The frontend uses its own in-browser demo API and is not yet connected to the FastAPI backend.
+The run used SQLite and automated unit/API tests. I also applied migrations V1–V5 to the isolated local PostgreSQL test database `fbt_test` and verified the V5 indexes. This does not replace verification in the team's shared or deployed environment. The frontend uses its own in-browser demo API and is not yet connected to the FastAPI backend.
 
 ## 5. AI tool usage
 
 I used ChatGPT (OpenAI) to review the complete project snapshot and the separate invitation/security feature snapshot, identify integration issues, help harden the invitation lifecycle and rate limiter, add tests, and draft documentation.
 
-I checked the generated changes by reading the affected code and running the backend tests. The local test result was 298 passed. I still need to review the final Git diff, apply migration V5 to PostgreSQL, and verify the demo manually.
+I checked the generated changes by reviewing the affected code and Git diff, running the backend tests (298 passed), applying migrations V1–V5 to the isolated PostgreSQL test database `fbt_test`, and verifying the V5 indexes. I also started the backend locally and checked health, registration, session cookie issuance and the authenticated `/auth/me` endpoint. The frontend demo and the team's shared deployment still require separate verification.
 
 ## 6. Pull requests and commits
 
-The provided ZIP files do not contain Git history, so I cannot reliably identify my branch names, commit SHAs or personal PR URLs from these files. Before submission, insert links to the actual PRs and commits authored by my GitHub account:
+The invitation and security integration is pushed to my branch `nuradin-architecture-security` and included in the existing pull request:
 
-- PR(s): **add verified links from GitHub**
-- Commit(s): **add verified commit links from GitHub**
+- PR: [#25 — invitation integration and security improvements](https://github.com/mnurai/family_money/pull/25)
+- Commits:
+  - `1ff482b` — Add invitation integration and security improvements
+  - `aaff017` — docs: clarify security AI usage
+  - `b731e69` — docs: complete security AI usage disclosure
 
-Do not list another teammate's PR as my own contribution. The invitation/security integration prepared in this review has not been pushed or opened as a PR.
+These commits are part of PR #25; no duplicate pull request was created.
 
 ## 7. What remains to verify
 
-- Apply `db/migrations/V5__pending_invitation_unique_index.sql` to the team's PostgreSQL database.
+- Apply and verify migration V5 in the team's shared PostgreSQL environment; it has already been tested on the isolated local database `fbt_test`.
 - Confirm the reverse proxy overwrites `X-Forwarded-For` before setting `TRUST_PROXY=1`.
 - Use a shared rate-limit store such as Redis if the API is deployed with multiple worker processes.
 - Decide how privacy-notice acceptance is persisted (`privacy_accepted_at`, NFR-07).
