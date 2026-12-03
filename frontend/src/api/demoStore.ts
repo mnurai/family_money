@@ -16,8 +16,13 @@ export interface DbUser {
   fullName: string;
   passwordHash: string;
   isActive: boolean;
+  /** Platform administrator, not part of any family (doc 02 §2.4). */
+  isSystemAdmin: boolean;
   failedLoginCount: number;
   lockedUntil: string | null;
+  /** SHA-256 of the one-time password-reset token and its expiry (FR-03, doc 10 §5). */
+  resetTokenHash: string | null;
+  resetTokenExpiresAt: string | null;
   privacyAcceptedAt: string;
 }
 export interface DbFamily { familyId: number; name: string; baseCurrency: 'KZT'; createdAt: string }
@@ -156,7 +161,9 @@ export function loadDb(): Db | null {
     if (!raw) return null;
     const db = JSON.parse(raw) as Db;
     // Data saved before challenges existed is re-seeded, so the demo shows them.
-    return db.version === 1 && Array.isArray(db.challenges) && Array.isArray(db.familyChallenges) ? db : null;
+    // Data saved before the system administrator existed (FR-39) is re-seeded too.
+    const hasAdmin = Array.isArray(db.users) && db.users.some((u) => u.isSystemAdmin);
+    return db.version === 1 && Array.isArray(db.challenges) && Array.isArray(db.familyChallenges) && hasAdmin ? db : null;
   } catch {
     return null;
   }
@@ -187,6 +194,7 @@ export async function seedDb(): Promise<Db> {
     { name: 'Daulet Seitkali', email: 'daulet@mail.kz' },
     { name: 'Aidar Seitkali', email: 'aidar@mail.kz' },
     { name: 'Saule Nurlanova', email: 'saule@mail.kz' },
+    { name: 'System Administrator', email: 'admin@mail.kz' }, // in no family (doc 02 §2.4)
   ];
   const users: DbUser[] = [];
   for (const p of people) {
@@ -196,8 +204,11 @@ export async function seedDb(): Promise<Db> {
       fullName: p.name,
       passwordHash: await hashPassword(p.email, DEMO_PASSWORD),
       isActive: true,
+      isSystemAdmin: p.email === 'admin@mail.kz',
       failedLoginCount: 0,
       lockedUntil: null,
+      resetTokenHash: null,
+      resetTokenExpiresAt: null,
       privacyAcceptedAt: now,
     });
   }

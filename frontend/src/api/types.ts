@@ -23,6 +23,8 @@ export interface User {
   userId: number;
   email: string;
   fullName: string;
+  /** System administrator: no family, uses only the admin screen (doc 02 §2.4). */
+  isSystemAdmin: boolean;
 }
 
 export interface Family {
@@ -189,6 +191,32 @@ export interface Notification {
   type: NotificationType;
   message: string;
   isRead: boolean;
+  createdAt: string;
+}
+
+/** What the system administrator sees about a user: account data only, never money (US-20.3). */
+export interface AdminUser {
+  userId: number;
+  email: string;
+  fullName: string;
+  isActive: boolean;
+  isSystemAdmin: boolean;
+  createdAt: string;
+}
+
+/** One-time password-reset link (FR-03): shown once, valid 24 hours. */
+export interface ResetLink {
+  link: string;
+  expiresAt: string;
+}
+
+/** Platform audit entry shown to the administrator: metadata only (doc 02 §3). */
+export interface AdminAuditEntry {
+  logId: number;
+  actorName: string;
+  userEmail: string;
+  event: 'BLOCK' | 'UNBLOCK' | 'RESET_LINK' | 'PASSWORD_RESET';
+  reason: string | null;
   createdAt: string;
 }
 

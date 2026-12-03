@@ -225,3 +225,73 @@ describe('rules', () => {
     expect(renewed.link).toMatch(/^http:\/\/localhost:5173\/invite\//);
   });
 });
+
+describe('system administrator (FR-03, FR-39, UC-12, US-20)', () => {
+  beforeEach(async () => {
+    await api.resetDemo();
+    await api.login('admin@mail.kz', DEMO_PASSWORD);
+  });
+  const userId = async (email: string) => (await api.adminUsers(email))[0].userId;
+
+  it('fr39 the administrator has no family and sees account data only', async () => {
+    const me = await api.me();
+    expect(me).toMatchObject({ user: { isSystemAdmin: true }, family: null, member: null });
+    const [daulet] = await api.adminUsers('DAULET');
+    expect(Object.keys(daulet).sort()).toEqual(['createdAt', 'email', 'fullName', 'isActive', 'isSystemAdmin', 'userId']);
+    await expect(api.accounts()).rejects.toThrow('Create a family or accept an invitation first');
+    await expect(api.createFamily('Admin family')).rejects.toThrow('You do not have permission to do this');
+  });
+
+  it('tc39.1 tc39.3 block with a reason, the user cannot log in, unblock lets them in again', async () => {
+    const id = await userId('daulet@mail.kz');
+    await expect(api.blockUser(id, '  ')).rejects.toThrow('Enter a reason for blocking (up to 500 characters)');
+    await api.blockUser(id, 'Account taken over');
+    await expect(api.blockUser(id, 'again')).rejects.toThrow('This account is already blocked');
+    await api.logout();
+    await expect(api.login('daulet@mail.kz', DEMO_PASSWORD)).rejects.toThrow('Your account has been blocked');
+    // A wrong password does not reveal the block (doc 10 §4).
+    await expect(api.login('daulet@mail.kz', 'wrong-pass1')).rejects.toThrow('Email or password is incorrect');
+
+    await api.login('admin@mail.kz', DEMO_PASSWORD);
+    await api.unblockUser(id);
+    const history = await api.adminAuditLog();
+    expect(history.map((h) => h.event)).toEqual(['UNBLOCK', 'BLOCK']);
+    expect(history[1]).toMatchObject({ userEmail: 'daulet@mail.kz', reason: 'Account taken over', actorName: 'System Administrator' });
+    await api.logout();
+    await api.login('daulet@mail.kz', DEMO_PASSWORD);
+    expect((await api.me())?.user.email).toBe('daulet@mail.kz');
+  });
+
+  it('tc39.5 tc03.6 only the administrator may use the admin functions', async () => {
+    const id = await userId('daulet@mail.kz');
+    await expect(api.blockUser(await userId('admin@mail.kz'), 'x')).rejects.toThrow('A system administrator cannot be blocked');
+    await api.logout();
+    await api.login('aigerim@mail.kz', DEMO_PASSWORD);
+    await expect(api.adminUsers()).rejects.toThrow('You do not have permission to do this');
+    await expect(api.blockUser(id, 'x')).rejects.toThrow('You do not have permission to do this');
+    await expect(api.createResetLink(id)).rejects.toThrow('You do not have permission to do this');
+  });
+
+  it('tc03.1 – tc03.5 the reset link works once, a new link replaces the old one', async () => {
+    const id = await userId('daulet@mail.kz');
+    const old = await api.createResetLink(id);
+    const link = await api.createResetLink(id);
+    expect(link.link).toMatch(/^http:\/\/localhost:5173\/reset\//);
+    const hours = (Date.parse(link.expiresAt) - Date.now()) / 3_600_000;
+    expect(hours).toBeGreaterThan(23.9);
+    expect(hours).toBeLessThanOrEqual(24);
+    const token = (l: string) => l.split('/reset/')[1];
+
+    await api.logout();
+    await expect(api.resetPassword(token(old.link), 'NewPass99')).rejects.toThrow('This link is not valid or has expired');
+    await expect(api.resetPassword(token(link.link), 'short')).rejects.toThrow('Password must be at least 8 characters');
+    await api.resetPassword(token(link.link), 'NewPass99');
+    await expect(api.resetPassword(token(link.link), 'Other1pass')).rejects.toThrow('This link is not valid or has expired');
+    await expect(api.login('daulet@mail.kz', DEMO_PASSWORD)).rejects.toThrow('Email or password is incorrect');
+    await api.login('daulet@mail.kz', 'NewPass99');
+
+    await api.logout();
+    await api.login('admin@mail.kz', DEMO_PASSWORD);
+    expect((await api.adminAuditLog()).map((h) => h.event)).toEqual(['PASSWORD_RESET', 'RESET_LINK', 'RESET_LINK']);
+  });
+});

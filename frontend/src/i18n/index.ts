@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { getLang, registerMessages, setLang, subscribe, t, type Lang } from './core';
+import admin from './locales/admin';
 import api from './locales/api';
 import auth from './locales/auth';
 import common from './locales/common';
@@ -9,7 +10,7 @@ import together from './locales/together';
 import telegram from './locales/telegram';
 import tx from './locales/tx';
 
-registerMessages(common, api, auth, tx, planning, reports, together, telegram);
+registerMessages(common, api, admin, auth, tx, planning, reports, together, telegram);
 
 if (typeof document !== 'undefined') document.documentElement.lang = getLang();
 
