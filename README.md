@@ -3,20 +3,19 @@
 | | |
 |---|---|
 | **Course** | Basics of Information Systems |
-| **Lecture time** | TODO (e.g. Tuesday 10:00) |
-| **Group** | TODO number — TODO name |
-| **Team number** | TODO |
+| **Lecture time** | Friday 9:00 – 12:00 |
+| **Team** | 2 — Family Budget Tracker (no group number) |
 | **Project** | Family Budget Tracker (FBT) |
 
 ## Team
 
 | Student ID | GitHub | Contribution |
 |---|---|---|
-| TODO | [@mnurai](https://github.com/mnurai) | Systems analysis and requirements: vision and scope, requirements, use cases, user stories, business rules, data dictionary, diagrams, traceability (`docs/`). Frontend: the web app in `frontend/` with all screens, demo API, gamification and the Kazakh / Russian / English interface. Admin panel: block / unblock users and password-reset links (web app and API) |
-| TODO | [@NuradinAlinurKBTU](https://github.com/NuradinAlinurKBTU) | Architecture and security: stack, permission matrix as code, registration, login, lock-out and sessions, child account access and spending limit (`app/`, doc 10) |
-| TODO | [@gulyakrutaya](https://github.com/gulyakrutaya) | Data and database: PostgreSQL schema, migrations and seed data (`db/migrations/`) |
-| TODO | [@kairat092006-cmd](https://github.com/kairat092006-cmd) | Testing, analytics and integration: test plan and test cases (doc 11), Telegram bot with alerts (`bot/`) |
-| TODO | [@azizamyrzakhanova24](https://github.com/azizamyrzakhanova24) | Application and development: FastAPI endpoints for accounts and transactions, recording income, expenses and transfers (`app/`) |
+| 24B031895 | [@mnurai](https://github.com/mnurai) | **Systems analysis and requirements:** all analysis documents in `docs/` (vision and scope, stakeholders and permission matrix, requirements, use cases, user stories, business rules with the worked example, data dictionary, traceability matrix, glossary, aim and objectives, competitors and SWOT) and the diagrams (use case, context, DFD, activity, state, ER). **Frontend:** the whole web app in `frontend/` — all screens, the demo API, gamification (badges, levels, kids' challenges, shared goals, leaderboard, family challenge), Kazakh / Russian / English interface. **Admin panel:** block / unblock users and password-reset links, web app and API. **Team work:** posted 12 reviews on 8 teammates' pull requests (#2, #7, #9, #10, #11, #13, #15, #16), fixed review points on #4, #11 and #15, restored the deleted backend tests and removed a committed bot token (#17, #20). See [AI_USAGE.md](AI_USAGE.md) |
+| 24B030309 | [@NuradinAlinurKBTU](https://github.com/NuradinAlinurKBTU) | Architecture and security: stack, permission matrix as code, registration, login, lock-out and sessions, child account access and spending limit (`app/`, doc 10) |
+| 23B030338 | [@gulyakrutaya](https://github.com/gulyakrutaya) | Data and database: PostgreSQL schema, migrations and seed data (`db/migrations/`) |
+| 24B031729 | [@kairat092006-cmd](https://github.com/kairat092006-cmd) | Testing, analytics and integration: test plan and test cases (doc 11), Telegram bot with alerts (`bot/`) |
+| 24B031912 | [@azizamyrzakhanova24](https://github.com/azizamyrzakhanova24) | Application and development: FastAPI endpoints for accounts and transactions, recording income, expenses and transfers (`app/`) |
 
 ## What the system does
 
