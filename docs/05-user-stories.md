@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.6 |
-| **Date** | 2026-11-30 |
+| **Version** | 1.7 |
+| **Date** | 2026-12-03 |
 
 Format: *As a ⟨role⟩, I want ⟨goal⟩, so that ⟨benefit⟩.* Acceptance criteria use **Given / When / Then** so that the Testing role can turn them directly into test cases. Each story is also created as a GitHub Issue (see `scripts/create_issues.sh`).
 
@@ -234,6 +234,8 @@ Story points: 1 = a few hours, 2 = about a day, 3 = 2–3 days, 5 = a week.
   2. For a user who forgot their password, I can generate a one-time reset link valid for 24 hours.
   3. The admin cannot see the family's transactions.
   4. Every action is recorded in the audit log.
+  5. Blocking needs a reason (up to 500 characters), which is kept in the audit log.
+  6. A system administrator cannot be blocked.
 
 ### US-26 — View the audit log
 *As a family owner, I want to see who changed what in our family, so that mistakes and misuse can be traced.*

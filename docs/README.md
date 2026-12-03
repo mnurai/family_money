@@ -1,7 +1,7 @@
 # Family Budget Tracker — Analysis & Requirements
 
 **Author:** Nuray Mukhambet — Systems Analysis & Requirements
-**Course:** Basics of Information Systems · **Version:** 1.9 · **Date:** 2026-11-30
+**Course:** Basics of Information Systems · **Version:** 1.10 · **Date:** 2026-12-03
 
 This folder contains the systems analysis of the Family Budget Tracker: what the system must do, for whom, under which rules, and with which data. All other parts of the project (architecture, database, application, tests) are built from these documents.
 
@@ -22,6 +22,8 @@ This folder contains the systems analysis of the Family Budget Tracker: what the
 | 09 | [Glossary](09-glossary.md) | Definitions of all domain terms |
 | 10 | [Architecture and Security](10-architecture-and-security.md) | Stack, RBAC, sessions, invitation and reset tokens (owner: Nuradin Alinur) |
 | 11 | [Test Plan and Test Cases](11-test-plan-and-test-cases.md) | Test plan, test cases and analytics verification (owner: Daniyarbekov Kairat) |
+| 12 | [Aim and Objectives](12-aim-and-objectives.md) | Aim of the project and nine measurable objectives O-1 – O-9, traced to goals, requirements and tests |
+| 13 | [Competitor Analysis and SWOT](13-competitor-analysis-and-swot.md) | Alternatives families use today, feature comparison, SWOT and what it means for the project |
 
 ## Diagrams
 
@@ -61,3 +63,4 @@ GitHub renders these automatically (Mermaid).
 | 1.7 | 2026-11-20 | Nuray Mukhambet | Gamification, part 2: savings goals shared by several members with each member's contribution (FR-47, BR-33), family leaderboard visible to every member (FR-48, BR-34) and a monthly family savings challenge with the family badge "Saved together" (FR-49, BR-35); stories US-30 – US-32; new entity FAMILY_CHALLENGE (doc 07, ERD); permission-matrix rows. Docs 02, 03, 06, 07 → v1.4; docs 05, 08 → v1.5 |
 | 1.8 | 2026-11-30 | Nuray Mukhambet | Web app in Kazakh, Russian and English (NFR-16, Could part done): language switch, translated error messages and notifications, system categories and dates; money format unchanged (NFR-20). Doc 08 → v1.6: NFR-14, NFR-16 and NFR-20 implemented by SA (frontend); NFR-20 also AD for server-side texts |
 | 1.9 | 2026-11-30 | Nuray Mukhambet | Child monthly spending limit (PR #15): FR-50, BR-36, US-33, UC-04 alternative flow 5f with the error message, permission-matrix row (Owner only), new entity CHILD_SPENDING_LIMIT (doc 07, ERD) and audit entity type `CHILD_LIMIT`, traceability row TC-50, glossary term. Fixed the counts in doc 03 §4 and in this index (they were not updated for gamification). Decisions: Owner only; only expenses the child recorded count; income and refunds do not reduce the amount spent. Docs 02, 03, 06, 07 → v1.5; 04 → v1.4; 05 → v1.6; 08 → v1.7; 09 → v1.2 |
+| 1.10 | 2026-12-03 | Nuray Mukhambet | End-term documents: aim and objectives (doc 12 v1.0, summarises doc 01 §1, §2, §4) and competitor analysis and SWOT (doc 13 v1.0 draft, competitor features to be re-checked before submission). Admin panel (FR-03, FR-39, PR #21): decisions written down: a system administrator cannot be blocked (UC-12 2c, US-20.6); the block reason is required and kept in the audit entry (UC-12 3a, US-20.5, doc 07); reset-link creation and use are audited as `UPDATE` (doc 07); reset page flow (UC-12 4a). Docs 04 → v1.5, 05 → v1.7, 07 → v1.6, 08 → v1.8 (FR-03, FR-39 in progress, implemented by SA) |

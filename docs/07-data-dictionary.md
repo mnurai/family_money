@@ -4,8 +4,8 @@
 |---|---|
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
 | **Handed over to** | Gulnaz Bekturgan — Data & Database (physical design, SQL schema) |
-| **Version** | 1.5 |
-| **Date** | 2026-11-30 |
+| **Version** | 1.6 |
+| **Date** | 2026-12-03 |
 
 This is the **logical** data model derived from the requirements. The database engine is **PostgreSQL** (decision D-4), so types are given as PostgreSQL types. Data & Database decides the remaining physical details (indexes, naming, migrations). The ER diagram is in [diagrams/erd.md](diagrams/erd.md).
 
@@ -292,6 +292,15 @@ Completing a family challenge sends a `GOAL_ACHIEVED` notification to every memb
 | old_value | jsonb? | | State before |
 | new_value | jsonb? | | State after |
 | created_at | timestamptz | NN | Append-only (BR-27) |
+
+Platform actions on a USER (FR-03, FR-39, UC-12) have `family_id` NULL and `entity_type` `USER`:
+
+| Event | `action` | `new_value` |
+|---|---|---|
+| Block | `BLOCK` | `{"is_active": false, "reason": "…"}`. The reason is stored only here; USER has no column for it |
+| Unblock | `UNBLOCK` | `{"is_active": true}` |
+| Reset link created by the admin | `UPDATE` | `{"reset_link_created": true, "expires_at": "…"}`. Never the token itself |
+| Password changed with the reset link | `UPDATE` (actor = the user) | `{"password_reset_with_link": true}` |
 
 ## Sample data (for development and testing)
 
