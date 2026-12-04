@@ -24,7 +24,7 @@ How the team used AI tools in this project, for what, and what we checked or cha
 
 ### `mnurai` (24B031895) — Systems Analysis & Requirements; Frontend
 
-I used **Claude Code** in several sessions on 6, 13 – 20 and 30 November and on 3 December. The table lists every piece of my work and whether AI was used. The numbers of tests come from the runs recorded in those sessions and in the pull-request descriptions.
+I used **Claude Code** in several sessions on 6, 13 – 20 and 30 November and on 3 – 4 December. The table lists every piece of my work and whether AI was used. The numbers of tests come from the runs recorded in those sessions and in the pull-request descriptions.
 
 **Where AI was used**
 
@@ -46,6 +46,10 @@ I used **Claude Code** in several sessions on 6, 13 – 20 and 30 November and o
 | Demo-data bug: a test failed on the 1st – 4th of each month | #23 (3 Dec) | Found the cause and fixed the seed; added a test with a fixed date | The new test fails on the old code and passes on the fix; 57 of 57 frontend tests pass |
 | End-term documents: README, aim and objectives, competitors and SWOT, this file, `seed/`, `.env.example` | #22 (3 Dec) | Drafted them from docs 01 – 03, the code, git history and my session history | I gave the team data (IDs, lecture time, team number); every FR / NFR / BR ID was checked against doc 03. Competitor features re-checked on the official sites on 4 December |
 | Removing Claude from the contributor list | — (3 Dec) | Rewrote the messages of 4 commits on `main` to remove "Co-Authored-By: Claude" and cleaned 4 PR descriptions. File contents did not change | I asked for it. This file is where the AI work is disclosed instead |
+| Review and fix of Nuradin's PR "Security & Architecture" | #25 (4 Dec) | Ran the tests and checked the Child view in the browser; found that hiding the Transactions screen from a Child breaks BR-10. After my review it fixed this in his branch (commit `9dd239c`) and merged `main` into it, keeping every member's section of this file | I requested changes, asked for the fix, and approved and merged after CI passed (298 backend and 61 web app tests) |
+| Test status in the traceability matrix (doc 08 v1.9) | #28 (4 Dec) | Ran all tests, set the status of each requirement from them and wrote the "Test status" section; updated it after #25 was merged | I chose the rules for each status; checked that `main` has no branch protection (NFR-19 ❌). Result: 21 ✅, 26 🟨, 18 ⬜, 1 ❌ |
+| Competitor analysis out of draft; Tools table clean-up | #29 (4 Dec) | Removed the draft label, updated the date and the change log | I re-checked the competitor details on the official sites myself |
+| End-term group report and my individual report (PDF, not in the repository) | — (4 Dec) | Filled both templates from docs 01 – 13, the code, git history and test runs; rendered the diagrams and took screenshots of the app | I gave the facts (IDs, roles, decisions) and checked every link and number. Teammates' AI use in the group report is taken from their own sections of this file |
 
 **What AI was not used for:** choosing what to build and in which order, the decisions D-1 – D-4, the choice of gamification features, which review comments to post and which pull requests to approve. The first requirements documents and diagrams (#1, #3) were written without any AI tool.
 
