@@ -108,15 +108,16 @@ AI was not used for: the table structure, the relations and the database rules (
 
 ### `kairat092006-cmd` (24B031729) — Testing, Analytics & Integration
 
+I used **Claude** (claude.ai chat, not Claude Code) for the Telegram alert bot and for drafting the test cases. The table lists my work and where AI was involved.
+
 | Work | PR | What the AI did | What I decided, checked or fixed |
 |---|---|---|---|
-| Telegram alert bot (bot/alerts.py, bot setup, link code, tests tests/test_bot_alerts.py) | no PR, commit 6807652 (19 Nov) | Claude (claude.ai chat) wrote the bot code: the alert rules (transaction over 50 000 ₸, low balance), linking a chat with a one-time code, and the tests. | I defined what the bot must do. I created the bot with @BotFather, installed and ran it on my own Mac, and sent every error from the terminal back to Claude until the bot connected to Telegram. |
-| Test cases TC-01 … TC-39 and TC-N01 … TC-N20 (docs/11-test-plan-and-test-cases.md), the worked example as the first automated test, statuses in docs/08 | no PR, commit af5feaa (6 Nov) | Claude drafted the test cases from documents 01–10 at my request. | I asked for the test cases to fill the IDs reserved in doc 08, and I committed the result. Later I marked FR-03 and FR-39 as passed in doc 08 after the admin-panel tests passed. |
+| Telegram alert bot: `bot/alerts.py`, bot setup, chat link code, tests `tests/test_bot_alerts.py` | No PR; commit [`6807652`](https://github.com/mnurai/family_money/commit/6807652) (19 Nov) | Claude wrote the bot code: the alert rules (transaction over 50 000 ₸, low balance), linking a chat with a one-time code, and the tests | I defined what the bot must do. I created the bot with @BotFather, installed and ran it on my own Mac, and sent every error from the terminal back to Claude until the bot connected to Telegram |
+| Test cases TC-01 … TC-39 and TC-N01 … TC-N20 (`docs/11-test-plan-and-test-cases.md`), the worked example as the first automated test, statuses in `docs/08` | No PR; commit [`af5feaa`](https://github.com/mnurai/family_money/commit/af5feaa) (6 Nov) | Claude drafted the test cases from documents 01–10 at my request | I asked for the test cases to fill the IDs reserved in doc 08, and I committed the result. Later I marked FR-03 and FR-39 as passed in doc 08 after the admin-panel tests passed |
 
-**What I did without AI:** creating the bot account in Telegram, keeping the token in a local .env file, installing the packages, running the bot on my own computer, reading the errors, and presenting the work. The decisions about what the bot should do were mine.
+**What AI was not used for:** creating the bot account in Telegram, keeping the token in a local `.env` file, installing the packages, running the bot on my own computer, reading the errors, and presenting the work. The decisions about what the bot should do were mine.
 
-**An AI mistake and how I found it:** the first version of the bot did not answer on my Mac. The terminal printed getUpdates failed: URLError every few seconds. I sent the logs to Claude. The cause was that Python on macOS had no trusted SSL certificates, and the bot used a client without them. Claude changed the client to use the certifi certificates and to show the real reason of an error. After that the bot started without warnings.
-
+**Mistake the AI made and how I found it:** the first version of the bot did not answer on my Mac. The terminal printed `getUpdates failed: URLError` every few seconds. I sent the logs to Claude. The cause was that Python on macOS had no trusted SSL certificates, and the bot used a client without them. Claude changed the client to use the `certifi` certificates and to show the real reason of an error. After that the bot started without warnings.
 ### `azizamyrzakhanova24` (24B031912) — Application & Development (Backend)
 
 I used **AI (Claude / ChatGPT)** during the development of the backend API, transaction business logic, and server integration. The table lists my core contributions and where AI was involved.
