@@ -17,7 +17,7 @@ How the team used AI tools in this project, for what, and what we checked or cha
 | Tool | Who used it | Used for |
 |---|---|---|
 | Claude Code (Anthropic), in the terminal and the desktop app | `mnurai` | Web app code and tests, documentation drafts, reviewing pull requests, repository clean-up (details below) |
-| TODO | TODO | TODO |
+| ChatGPT (OpenAI), this conversation | `NuradinAlinurKBTU` | Development assistance, code suggestions, debugging support and documentation drafting for Security & Architecture tasks. |
 
 ## By member
 
@@ -56,7 +56,37 @@ I used **Claude Code** in several sessions on 6, 13 – 20 and 30 November and o
 
 ### `NuradinAlinurKBTU` — Architecture & Security
 
-TODO: tools, what for, what you checked or changed.
+I was responsible for the Security & Architecture part of the project. I worked on integrating invitation functionality, improving HTTP security and maintaining role-based access restrictions.
+
+**AI tool used:** ChatGPT (OpenAI), as a supporting development tool.
+
+| Work | Pull request | My contribution | AI assistance |
+|---|---|---|---|
+| Backend security and access control | #25 | Reviewed the existing implementation and identified the changes needed for the project | Helped with code suggestions and implementation details |
+| Invitation integration | #25 | Integrated invitation models, routes and services into the existing application | Assisted with writing parts of the implementation |
+| HTTP security | #25 | Worked on security headers, rate limiting and access restrictions | Assisted with code drafting and technical suggestions |
+| Tests and documentation | #25 | Added and reviewed tests, updated architecture and security documentation | Helped draft some test and documentation content |
+
+**What AI was not used for:** deciding the scope and priorities of my work, choosing the required security changes, making final architecture and implementation decisions, integrating the changes into the existing project, or taking responsibility for testing and submitting the work. These decisions and responsibilities remained mine.
+
+**Mistake AI made and how I found it:**
+
+During the preparation of an earlier AI-generated draft, the assistant included information from a different project in the description of `family_money` and overstated the amount of work performed by AI. I noticed the mistake by comparing the draft with my actual code changes, commits and responsibilities in this project. I corrected the description so that it reflects the work I actually completed and the supporting role AI played.
+
+**My responsibility:** I determined the scope of my work, selected the required changes, integrated them into the existing project and checked the resulting implementation. AI-generated suggestions and code were reviewed and adjusted before being included.
+
+**Verification:**
+- Backend tests: **298 passed**.
+- Frontend production build: successful (`npm.cmd run build`).
+- npm dependency audit: **0 vulnerabilities**.
+- Git working tree: clean after pushing the changes.
+- Pull request: [#25 — Security & Architecture](https://github.com/mnurai/family_money/pull/25).
+- Implementation commit: `1ff482b` — Add invitation integration and security improvements.
+- Documentation commit: `aaff017` — docs: clarify security AI usage.
+
+**Remaining verification:** PostgreSQL migration V5 and invitation flows still need to be checked against the team's actual PostgreSQL environment. The frontend production build passed, but full manual integration testing remains separate.
+
+AI was used as an assistant during development, not as a replacement for my own implementation work, technical decisions or responsibility for the submitted changes.
 
 ### `gulyakrutaya` — Data & Database
 

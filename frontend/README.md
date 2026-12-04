@@ -14,9 +14,9 @@ npm run build      # type check + production build into dist/
 
 ## Demo mode
 
-The FastAPI backend has no HTTP endpoints yet, so the app runs on an in-browser demo API
-(`src/api/demoApi.ts`). It keeps data in `localStorage` and follows the business rules and the
-permission matrix, so every screen shows real numbers. It is **not** a security boundary: the
+The web app runs on an in-browser demo API (`src/api/demoApi.ts`) and keeps data in `localStorage`.
+The FastAPI backend has separate API endpoints, but the web app is not connected to them yet.
+The demo follows the permission matrix for the screens; it is **not** a security boundary: the
 server must check everything again (NFR-02, NFR-03).
 
 Demo users (password `demo1234`), one family, the personas from docs/02 §4:
@@ -25,7 +25,7 @@ Demo users (password `demo1234`), one family, the personas from docs/02 §4:
 |---|---|---|
 | aigerim@mail.kz | Owner | everything, audit log, inviting, sharing accounts |
 | daulet@mail.kz | Adult | all accounts, edits only own transactions |
-| aidar@mail.kz | Child | only the shared pocket-money account, no transfers, no family total |
+| aidar@mail.kz | Child | only the shared pocket-money account and all its transactions (BR-10), no transfers, no family total |
 | saule@mail.kz | no family | onboarding with a pending invitation |
 | admin@mail.kz | system administrator | user administration: block / unblock, password-reset links (FR-03, FR-39) |
 
