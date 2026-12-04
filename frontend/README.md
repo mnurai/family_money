@@ -25,7 +25,7 @@ Demo users (password `demo1234`), one family, the personas from docs/02 §4:
 |---|---|---|
 | aigerim@mail.kz | Owner | everything, audit log, inviting, sharing accounts |
 | daulet@mail.kz | Adult | all accounts, edits only own transactions |
-| aidar@mail.kz | Child | only the shared pocket-money account; no family total, budgets or family-wide transaction journal screen |
+| aidar@mail.kz | Child | only the shared pocket-money account and all its transactions (BR-10), no transfers, no family total |
 | saule@mail.kz | no family | onboarding with a pending invitation |
 | admin@mail.kz | system administrator | user administration: block / unblock, password-reset links (FR-03, FR-39) |
 
