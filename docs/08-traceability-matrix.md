@@ -29,7 +29,7 @@ The matrix links every requirement to the use case and user story it comes from,
 | FR-03 | Admin-generated password-reset link | S | UC-12 | US-20 | — | USER, AUDIT_LOG | SA (frontend and API) | TC-03 | ✅ |
 | FR-04 | Edit profile | S | — | US-21 | — | USER | AD | TC-04 | ⬜ |
 | FR-05 | Create family | M | UC-01 | US-03 | BR-17, BR-18 | FAMILY, FAMILY_MEMBER | AD, DB | TC-05 | 🟨 |
-| FR-06 | Invite member (copyable link) | M | UC-02 | US-04 | BR-19 | INVITATION | AD | TC-06 | 🟨 |
+| FR-06 | Invite member (copyable link) | M | UC-02 | US-04 | BR-19 | INVITATION | AD | TC-06 | ✅ |
 | FR-07 | Accept / decline invitation | M | UC-02 | US-04 | BR-17, BR-19 | INVITATION, FAMILY_MEMBER | AD | TC-07 | 🟨 |
 | FR-08 | Change role / remove member | S | — | US-05 | BR-18, BR-20 | FAMILY_MEMBER | AD, AS | TC-08 | 🟨 |
 | FR-09 | Transfer ownership | C | — | US-22 | BR-18 | FAMILY_MEMBER | AD | TC-09 | ⬜ |
@@ -78,7 +78,7 @@ The matrix links every requirement to the use case and user story it comes from,
 | NFR-01 | Password hashing | M | AS | Code review + DB inspection | TC-N01 | ✅ |
 | NFR-02 | Server-side RBAC | M | AS, AD | API tests for every role in the permission matrix | TC-N02 | 🟨 |
 | NFR-03 | Tenant isolation | M | AS, DB | API test: user A requests family B data → 403/404 | TC-N03 | ✅ |
-| NFR-04 | HTTPS | S | AS | Deployment check | TC-N04 | ⬜ |
+| NFR-04 | HTTPS | S | AS | Deployment check | TC-N04 | 🟨 |
 | NFR-05 | Session timeout | S | AS | Manual test | TC-N05 | ✅ |
 | NFR-06 | Login lock-out | S | AS | Automated test | TC-N06 | ✅ |
 | NFR-07 | Personal data compliance | S | AS, SA | Review of privacy notice | TC-N07 | 🟨 |
@@ -100,7 +100,7 @@ The matrix links every requirement to the use case and user story it comes from,
 
 ## Test status (run of 2026-12-04)
 
-Statuses above come from the automated test run on `main` at commit `8e81b76`: **263 backend tests** (`python -m pytest`) and **61 web app tests** (`cd frontend && npm test`), all passed. They were set by SA from that run; the Testing role (TI) confirms them and adds the manual test cases from doc 11.
+Statuses above come from the automated test run on `main` at commit `1face95` (after PR #25 was merged): **298 backend tests** (`python -m pytest`) and **61 web app tests** (`cd frontend && npm test`), all passed. The same backend tests and the web app build also run in GitHub Actions on every pull request and on every push to `main` (`.github/workflows/ci.yml`, added in PR #25); the web app unit tests are not in CI yet. They were set by SA from that run; the Testing role (TI) confirms them and adds the manual test cases from doc 11.
 
 **How a status was chosen**
 
@@ -119,7 +119,8 @@ Statuses above come from the automated test run on `main` at commit `8e81b76`: *
 | FR-02 | ✅ | `tests/test_auth.py` `test_us02_*` | — |
 | FR-03 | ✅ | `tests/test_admin.py` `test_fr03_*`; `demoApi.test.ts` tc03.1 – tc03.5 | — |
 | FR-05 | 🟨 | `test_permissions.py` `test_br17_*` | no create-family endpoint |
-| FR-06, FR-07 | 🟨 | `demoApi.test.ts` br19 | invitation API is in PR #25, not merged |
+| FR-06 | ✅ | `tests/test_invitations.py` `test_fr06_*`, `test_br18_*`, `test_br19_*`; `demoApi.test.ts` br19 | — |
+| FR-07 | 🟨 | `tests/test_invitations.py` `test_fr07_*`, `test_br17_*` (accept, decline, link works once, expired link refused) | US-04.2: no API endpoint shows a logged-in user their pending invitation without the link |
 | FR-08 | 🟨 | `test_permissions.py` `test_only_owner_manages_members`; `test_auth.py` `test_us04_*`, `test_nfr02_a_removed_member_has_no_family` | no member-management endpoint |
 | FR-10 | ✅ | `tests/test_accounts_api.py` `test_us06_*` | — |
 | FR-11 | ✅ | `test_accounts_api.py` `test_br07_*`, `test_br13_*`; `test_transactions.py` `test_worked_example_balances` | — |
@@ -133,23 +134,24 @@ Statuses above come from the automated test run on `main` at commit `8e81b76`: *
 | FR-29 | 🟨 | `achievements.test.ts` fr44 (milestones of goal progress) | no goal endpoint |
 | FR-30, FR-31 | 🟨 | `test_accounts_api.py` `test_br12_*`, `test_br13_*`; `test_worked_example.py` `test_br12_*` (reference model) | no report endpoints |
 | FR-35 | 🟨 | `demoApi.test.ts` br16; `i18n.test.ts` `test_fr35_*` | no notification endpoint |
-| FR-37 | 🟨 | `test_transactions.py` `test_nfr09_transaction_saved_with_audit_entry`; `test_fr37_*` in `test_accounts_api.py`, `test_child_access.py`, `test_child_limits.py` | append-only (BR-27) not tested |
+| FR-37 | 🟨 | `test_transactions.py` `test_nfr09_transaction_saved_with_audit_entry`; `test_fr37_*` in `test_accounts_api.py`, `test_child_access.py`, `test_child_limits.py`, `test_invitations.py` | append-only (BR-27) not tested |
 | FR-38 | 🟨 | `test_permissions.py` `test_audit_log_*`, `test_adult_and_child_cannot_view_audit_log` | no audit-log endpoint |
 | FR-39 | ✅ | `tests/test_admin.py` `test_fr39_*`, `test_uc12_*`; `test_auth.py` `test_fr39_*` | — |
 | FR-43 – FR-49 | 🟨 | `achievements.test.ts`, `saveTogether.test.ts`, `demoApi.test.ts` (fr43 – fr49, br29 – br35) | web app only, no API |
 | FR-50 | ✅ | `tests/test_child_limits.py` (`test_br36_*`, `test_us33_*`, `test_fr50_*`) | — |
 | NFR-01 | ✅ | `test_auth.py` `test_nfr01_*` (Argon2) | — |
-| NFR-02 | 🟨 | `test_permissions.py` (every matrix row); `test_auth.py`, `test_accounts_api.py`, `test_child_access.py` `test_nfr02_*` | API tests only for endpoints that exist |
-| NFR-03 | ✅ | `test_nfr03_*` in `test_accounts_api.py`, `test_auth.py`, `test_child_access.py`, `test_child_limits.py` | — |
+| NFR-02 | 🟨 | `test_permissions.py` (every matrix row); `test_auth.py`, `test_accounts_api.py`, `test_child_access.py`, `test_invitations.py`, `test_security_http.py` `test_nfr02_*` | API tests only for endpoints that exist |
+| NFR-03 | ✅ | `test_nfr03_*` in `test_accounts_api.py`, `test_auth.py`, `test_child_access.py`, `test_child_limits.py`, `test_invitations.py` | — |
+| NFR-04 | 🟨 | `test_security_http.py` `test_nfr04_*` (security headers; HSTS only over HTTPS) | deployment check that the site is served only over HTTPS |
 | NFR-05 | ✅ | `test_auth.py` `test_nfr05_*` (valid at 29 min, refused at 31) | — |
-| NFR-06 | ✅ | `test_auth.py` `test_nfr06_*` | — |
+| NFR-06 | ✅ | `test_auth.py` `test_nfr06_*` (lock-out per account); `test_security_http.py` `test_nfr06_*` (limit per IP address) | — |
 | NFR-07 | 🟨 | `test_auth.py` `test_nfr07_privacy_notice_must_be_accepted` | review of the notice text |
 | NFR-08 | ✅ | `numeric(14,2)` in `db/migrations/V1__init_schema.sql`, no float columns; `test_worked_example.py` `test_nfr08_*`; `test_accounts_api.py` `test_nfr08_*` | — |
 | NFR-09 | ✅ | `test_transactions.py` `test_nfr09_*` | not yet on PostgreSQL |
 | NFR-15 | 🟨 | `money.test.ts` (use case message); `i18n.test.ts` `test_nfr15_*` | review of all messages |
 | NFR-16 | ✅ | `i18n.test.ts` `test_nfr16_*` | — |
-| NFR-18 | ⬜ | — | no coverage report yet (`pytest-cov` not installed) |
-| NFR-19 | ❌ | GitHub: `main` has no branch protection | turn on "require a pull request with 1 approval" for `main` |
+| NFR-18 | ⬜ | — | no coverage report yet: CI runs the tests but `pytest-cov` is not installed |
+| NFR-19 | ❌ | GitHub: `main` has no branch protection (checked 2026-12-04, after CI was added) | turn on "require a pull request with 1 approval" for `main` and make the CI checks required |
 | NFR-20 | ✅ | `money.test.ts` formatMoney; `i18n.test.ts` `test_nfr20_*` | — |
 
 Rows not listed are ⬜: no automated test yet.
