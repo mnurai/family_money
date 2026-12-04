@@ -2,8 +2,6 @@
 
 How the team used AI tools in this project, for what, and what we checked or changed ourselves.
 
-> **Draft.** Each member fills in their own section. Write only what you actually did; "we did not use AI for X" is a valid answer. Replace every `TODO` before submission.
-
 ## Rules
 
 - AI output is a draft. A person reads it, runs it and is responsible for it before it goes into a pull request.
@@ -19,6 +17,7 @@ How the team used AI tools in this project, for what, and what we checked or cha
 | Claude Code (Anthropic), in the terminal and the desktop app | `mnurai` | Web app code and tests, documentation drafts, reviewing pull requests, repository clean-up (details below) |
 | ChatGPT (OpenAI) | `NuradinAlinurKBTU` | Development assistance, code suggestions, debugging support and documentation drafting for Security & Architecture tasks. |
 | Claude (Anthropic) | `NuradinAlinurKBTU` | Earlier architecture and backend work: reviewing designs, checking requirements, finding missing cases and suggesting small Python snippets and tests. |
+| Claude (claude.ai chat) | `kairat092006-cmd` | Code of the Telegram bot and its tests, draft of the test cases, commands for running and fixing the bot |
 
 ## By member
 
@@ -36,7 +35,7 @@ I used **Claude Code** in several sessions on 6, 13 – 20 and 30 November and o
 | The web app: all main screens on a demo API | #8 (6 Nov) | I first asked it to follow our Figma prototype, then decided against it and asked it to design the screens itself. It wrote the React app, the demo API and the tests | I chose the approach; the build and the frontend tests passed before the PR |
 | Gamification: badges, levels, kids' savings challenges | #12 (13 Nov) | The teacher asked for gamification. The AI listed options; I picked several. It wrote the requirements (FR-43 – FR-46, BR-29 – BR-32) and the code and tests | I chose which features to build; `npm test` and `npm run build` passed |
 | Frontend ownership in the docs (v1.6) | #14 (20 Nov) | Updated the role lines in README, CLAUDE.md, docs 08 and 10 and the frontend README | I asked for it because the docs did not show that I built the frontend |
-| Telegram bot: committed bot token removed, `.env.example` | #17 (20 Nov) | Found the committed `env` file with a real token, removed it, added `.env.example`, `.gitignore` rules and a note in `bot/README.md`; ran the bot tests (14 passed) | The token itself is still in git history. TODO: confirm it was revoked in @BotFather |
+| Telegram bot: committed bot token removed, `.env.example` | #17 (20 Nov) | Found the committed `env` file with a real token, removed it, added `.env.example`, `.gitignore` rules and a note in `bot/README.md`; ran the bot tests (14 passed) | The token is still in git history; Kairat revoked it in @BotFather on 4 December |
 | Shared goals, family leaderboard, monthly family challenge | #18 (20 Nov) | Wrote FR-47 – FR-49, BR-33 – BR-35 and the code and tests | I chose these from the gamification options; tests and build passed |
 | Reviewing teammates' pull requests | #2, #7, #9, #10, #11, #13, #15, #16 | Helped me check them: read the changes, ran their tests and drafted review comments | I decided what to post and whether to approve: 12 reviews on 8 PRs |
 | Kazakh, Russian and English interface | #19 (30 Nov) | Built the translation system and all three languages; brought back the Telegram page that had been deleted | I asked for the feature; `npm test` and the type check passed |
@@ -107,20 +106,16 @@ AI tools assisted with development and review, but I was responsible for underst
 
 AI was not used for: the table structure, the relations and the database rules (ENUM types, CHECK constraints). I made them myself from the documents in `docs/`. AI helped only with PostgreSQL syntax.
 
-### `kairat092006-cmd` — Testing, Analytics & Integration
+### `kairat092006-cmd` (24B031729) — Testing, Analytics & Integration
 
-kairat092006-cmd (24B031729) — Testing, Analytics & Integration
-Work	PR	What the AI did	What I decided, checked or fixed
-Telegram alert bot (bot/alerts.py, bot setup, link code, tests tests/test_bot_alerts.py)	no PR, commit 6807652 (19 Nov)	Claude (claude.ai chat) wrote the bot code: the alert rules (transaction over 50 000 ₸, low balance), linking a chat with a one-time code, and the tests.	I defined what the bot must do. I created the bot with @BotFather, installed and ran it on my own Mac, and sent every error from the terminal back to Claude until the bot connected to Telegram.
-Test cases TC-01 … TC-39 and TC-N01 … TC-N20 (docs/11-test-plan-and-test-cases.md), the worked example as the first automated test, statuses in docs/08	no PR, commit af5feaa (6 Nov)	Claude drafted the test cases from documents 01–10 at my request.	I asked for the test cases to fill the IDs reserved in doc 08, and I committed the result. Later I marked FR-03 and FR-39 as passed in doc 08 after the admin-panel tests passed.
+| Work | PR | What the AI did | What I decided, checked or fixed |
+|---|---|---|---|
+| Telegram alert bot (bot/alerts.py, bot setup, link code, tests tests/test_bot_alerts.py) | no PR, commit 6807652 (19 Nov) | Claude (claude.ai chat) wrote the bot code: the alert rules (transaction over 50 000 ₸, low balance), linking a chat with a one-time code, and the tests. | I defined what the bot must do. I created the bot with @BotFather, installed and ran it on my own Mac, and sent every error from the terminal back to Claude until the bot connected to Telegram. |
+| Test cases TC-01 … TC-39 and TC-N01 … TC-N20 (docs/11-test-plan-and-test-cases.md), the worked example as the first automated test, statuses in docs/08 | no PR, commit af5feaa (6 Nov) | Claude drafted the test cases from documents 01–10 at my request. | I asked for the test cases to fill the IDs reserved in doc 08, and I committed the result. Later I marked FR-03 and FR-39 as passed in doc 08 after the admin-panel tests passed. |
 
-What I did without AI: creating the bot account in Telegram, keeping the token in a local .env file, installing the packages, running the bot on my own computer, reading the errors, and presenting the work. The decisions about what the bot should do were mine.
+**What I did without AI:** creating the bot account in Telegram, keeping the token in a local .env file, installing the packages, running the bot on my own computer, reading the errors, and presenting the work. The decisions about what the bot should do were mine.
 
-An AI mistake and how I found it: the first version of the bot did not answer on my Mac. The terminal printed getUpdates failed: URLError every few seconds. I sent the logs to Claude. The cause was that Python on macOS had no trusted SSL certificates, and the bot used a client without them. Claude changed the client to use the certifi certificates and to show the real reason of an error. After that the bot started without warnings.
-
-Row for the "Tools" table at the top of the file (match the table's own columns):
-
-| Claude (claude.ai chat) | Code of the Telegram bot and its tests, draft of the test cases, commands for running and fixing the bot |
+**An AI mistake and how I found it:** the first version of the bot did not answer on my Mac. The terminal printed getUpdates failed: URLError every few seconds. I sent the logs to Claude. The cause was that Python on macOS had no trusted SSL certificates, and the bot used a client without them. Claude changed the client to use the certifi certificates and to show the real reason of an error. After that the bot started without warnings.
 
 ### `azizamyrzakhanova24` (24B031912) — Application & Development (Backend)
 
