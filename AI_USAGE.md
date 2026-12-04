@@ -118,21 +118,23 @@ I used **Claude** (claude.ai chat, not Claude Code) for the Telegram alert bot a
 **What AI was not used for:** creating the bot account in Telegram, keeping the token in a local `.env` file, installing the packages, running the bot on my own computer, reading the errors, and presenting the work. The decisions about what the bot should do were mine.
 
 **Mistake the AI made and how I found it:** the first version of the bot did not answer on my Mac. The terminal printed `getUpdates failed: URLError` every few seconds. I sent the logs to Claude. The cause was that Python on macOS had no trusted SSL certificates, and the bot used a client without them. Claude changed the client to use the `certifi` certificates and to show the real reason of an error. After that the bot started without warnings.
+
 ### `azizamyrzakhanova24` (24B031912) — Application & Development (Backend)
 
-I used **AI (Claude / ChatGPT)** during the development of the backend API, transaction business logic, and server integration. The table lists my core contributions and where AI was involved.
+I used **AI (Claude / ChatGPT)** during the development of the backend API, transaction business logic, security authentication, and cloud server integration. The table lists every piece of my core work based on my commits, and where AI was involved.
 
 **Where AI was used**
 
-| Work | Pull request | What the AI did | What I decided, checked or changed |
+| Work | Commit / PR | What the AI did | What I decided, checked or changed |
 |---|---|---|---|
-| FastAPI endpoints for accounts and transactions (`app/routers/api.py`) | #4 | Wrote basic CRUD templates for account and transaction routes | Modified the endpoints to enforce NFR-03, ensuring users only access data belonging to their own family group |
-| Transaction business logic (`app/services/transactions.py`) | #4 | Proposed standard database queries for updating balances | Manually implemented rules BR-03 – BR-10 and BR-12 so that transfers between accounts update both balances atomically and are not counted as expenses |
-| CORS configuration and frontend-backend integration (`app/main.py`, `httpApi.ts`) | — | Provided setup snippets for `CORSMiddleware` and `fetch` authorization headers | Configured middleware to connect the live Render backend with the frontend and verified preflight `OPTIONS` requests and headers in Safari Network tools |
+| Financial Business Logic (`transactions.py`) | `76e402a`, #4 (6 Nov) | Wrote basic database CRUD templates for account changes | The AI broke financial statistics by treating transfers as expenses. I manually rewrote the engine to execute atomic dual-balance updates without creating false expense records (BR-03 – BR-10, BR-12) |
+| Auth, accounts, and FastAPI frontend integration | `ad2e711` (13 Nov) | Provided generic dependency blocks for token validation and API routing | The AI's code caused hard server crashes. I rewrote the auth logic to cleanly return `401 Unauthorized` and enforced NFR-03 so users strictly access only their own family group |
+| Backend architecture & Render deployment prep | `61692c4`, `9f28b57` (20 Nov) | Suggested standard FastAPI project structures and required web server packages | I decided to restructure the repository by moving backend files into a root `app` package and manually adding `uvicorn` to `requirements.txt` to enable cloud deployment |
+| Cross-Origin Integration (CORS) for live server | `073f617` (27 Nov) | Provided setup snippets for `CORSMiddleware` | Configured the exact origins and headers needed to connect our React frontend to the live Render backend, manually debugging preflight `OPTIONS` requests |
 
-**What AI was not used for:** manual testing of the API endpoints via Swagger UI (`/docs`), verifying mathematical accuracy of balance updates in the database, and debugging CORS and network requests in browser developer tools.
+**What AI was not used for:** Manual testing of the API endpoints via Swagger UI (`/docs`), verifying the mathematical accuracy of balance updates directly in the database, setting up the repository environment (`git stash`, resolving merge conflicts), and debugging CORS network payloads in browser developer tools.
 
 **Mistakes the AI made and how I found them**
 
-1. **Treating transfers as expenses.** The AI's initial CRUD logic treated an internal transfer as two disconnected operations (one withdrawal and one deposit), which distorted family expense statistics. I rewrote it as a single transfer operation that updates both account balances without recording an expense (BR-12).
-2. **Generic authentication blocks.** The AI suggested blocking unauthorized requests with a rigid dependency that caused server-side errors and CORS failures in the browser. I adapted it to our permission and session flow so the frontend cleanly receives a `401 Unauthorized` response.
+1. **Treating transfers as expenses.** The AI's initial CRUD logic treated an internal transfer as two disconnected operations (one withdrawal and one deposit), which distorted family expense statistics. I caught this during testing and rewrote it as a single transfer operation that updates both account balances simultaneously (BR-12).
+2. **Generic authentication blocks.** The AI suggested blocking unauthorized requests with a rigid dependency that triggered 500 Internal Server Errors and CORS failures in the browser. I adapted the dependency to our permission flow so the frontend cleanly receives the correct authorization status.
