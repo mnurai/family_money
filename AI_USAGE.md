@@ -18,6 +18,7 @@ How the team used AI tools in this project, for what, and what we checked or cha
 |---|---|---|
 | Claude Code (Anthropic), in the terminal and the desktop app | `mnurai` | Web app code and tests, documentation drafts, reviewing pull requests, repository clean-up (details below) |
 | ChatGPT (OpenAI) | `NuradinAlinurKBTU` | Development assistance, code suggestions, debugging support and documentation drafting for Security & Architecture tasks. |
+| Claude (Anthropic) | `NuradinAlinurKBTU` | Earlier architecture and backend work: reviewing designs, checking requirements, finding missing cases and suggesting small Python snippets and tests. |
 
 ## By member
 
