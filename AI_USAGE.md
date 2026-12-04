@@ -60,7 +60,13 @@ TODO: tools, what for, what you checked or changed.
 
 ### `gulyakrutaya` — Data & Database
 
-TODO: tools, what for, what you checked or changed.
+| Work | PR | What AI did | What I decided, checked or fixed |
+|---|---|---|---|
+| Moved the database script from MySQL to PostgreSQL (V1, V3) | #9, #13 | Helped with syntax that is different in MySQL and PostgreSQL, for example `AUTO_INCREMENT` → `SERIAL`, `DATETIME` → `TIMESTAMPTZ` | I wrote the first version myself, in MySQL. I checked every line after the move and compared it with the requirements in `docs/` (including `07-data-dictionary.md`) |
+| Fixed the id counters after the seed data (V2) | #9, #13 | AI was not used | I found the problem myself: new users got id 1 again. I understood that the seed data sets ids by hand and the counters do not move, and I wrote V2 with `setval()` |
+| Ran the project on my computer and tested the database connection (no PR) | — | Claude gave step-by-step commands: starting the backend, setting `DATABASE_URL` and `SESSION_SECRET`, and help with Git errors | I ran every step myself. I checked in pgAdmin that new users really are saved in the database |
+
+AI was not used for: the table structure, the relations and the database rules (ENUM types, CHECK constraints). I made them myself from the documents in `docs/`. AI helped only with PostgreSQL syntax.
 
 ### `kairat092006-cmd` — Testing, Analytics & Integration
 
