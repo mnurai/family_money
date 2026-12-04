@@ -56,37 +56,41 @@ I used **Claude Code** in several sessions on 6, 13 – 20 and 30 November and o
 
 ### `NuradinAlinurKBTU` — Architecture & Security
 
-I was responsible for the Security & Architecture part of the project. I worked on integrating invitation functionality, improving HTTP security and maintaining role-based access restrictions.
+I was responsible for Architecture & Security throughout the project. My work started with the initial security architecture and continued through role-based access control, child account restrictions, authentication, sessions, invitation integration and HTTP security improvements.
 
-**AI tool used:** ChatGPT (OpenAI), as a supporting development tool.
+I used Claude (Anthropic) during the earlier development work in November and ChatGPT (OpenAI) during later development, verification and documentation. AI tools were used as supporting assistants for reviewing code, checking requirements, identifying missing cases, suggesting small code snippets and helping with tests. I remained responsible for the implementation, technical decisions and verification.
 
-| Work | Pull request | My contribution | AI assistance |
+**Where AI was used**
+
+| Work | Evidence (commit / PR) | What the AI contributed | What I decided, checked or changed |
 |---|---|---|---|
-| Backend security and access control | #25 | Reviewed the existing implementation and identified the changes needed for the project | Helped with code suggestions and implementation details |
-| Invitation integration | #25 | Integrated invitation models, routes and services into the existing application | Assisted with writing parts of the implementation |
-| HTTP security | #25 | Worked on security headers, rate limiting and access restrictions | Assisted with code drafting and technical suggestions |
-| Tests and documentation | #25 | Added and reviewed tests, updated architecture and security documentation | Helped draft some test and documentation content |
+| Architecture and security design | `16cf165` (5 Nov) | Claude helped review architecture and security requirements, check the token design and identify possible omissions. It also suggested small technical examples. | I prepared the architecture and security documentation and checked it against NFR-01–NFR-07, FR-03 and FR-06. |
+| Permission matrix as code | `d32c53f`, `e98c608` (6 Nov) | Claude helped review role/action combinations, identify missing permission cases and suggest small Python code snippets and test ideas. | I implemented and refined the permission matrix for OWNER, ADULT, CHILD and ADMIN, following NFR-02, BR-10, BR-11 and BR-13. |
+| Parent control of child account access | `2685889`, `0f83499`, `0401854` (13 Nov) | Claude helped review the `require()` permission flow, family/account restrictions and edge cases involving accounts not shared with a child. | I implemented child account access restrictions, refined permission checks and clarified the purpose of `require()`, following FR-13, NFR-02 and BR-10. |
+| Monthly spending limit for a child | `218b4bd` (20 Nov) | Claude helped check validation logic, monthly-limit conditions and possible edge cases, and suggested small code and test examples. | I implemented the Owner-controlled monthly spending limit and its enforcement when a child records an expense, following FR-50 and related business rules. |
+| Registration, login, lock-out and sessions | `225a95d` (20 Nov) | Claude helped review authentication logic and suggest implementation approaches for password verification, failed-login handling and session expiry. | I implemented registration, login, lock-out after five failed attempts and 30-minute sessions, following NFR-01, NFR-05 and NFR-06. |
+| Invitation integration and HTTP security | PR #25, `1ff482b` (3 Dec) | ChatGPT helped review implementation options, suggest code improvements and check security-related logic. | I integrated invitation functionality and security improvements into the existing application and checked them against the project requirements. |
+| Security documentation and AI disclosure | PR #25, `aaff017`, `b731e69`, `448a3fa` | ChatGPT helped organize technical explanations, review documentation drafts and prepare verification notes. | I checked the documentation against the actual implementation, commits and test results. |
+| Continuous integration | PR #25, `2be378a` (4 Dec) | ChatGPT helped prepare the GitHub Actions workflow for backend tests and frontend build checks. | I reviewed the workflow and verified that all four GitHub Actions checks passed. |
+| Personal contribution report | `7f7fb3e` (4 Dec) | ChatGPT helped organize my contribution history and explain the technical work. | I checked the report against my Git history and corrected claims that were not supported by my actual contributions. |
 
-**What AI was not used for:** deciding the scope and priorities of my work, choosing the required security changes, making final architecture and implementation decisions, integrating the changes into the existing project, or taking responsibility for testing and submitting the work. These decisions and responsibilities remained mine.
+**What AI was not used for:** deciding my assigned role, independently choosing the project's requirements and priorities, making final architecture decisions, approving my own changes or replacing my responsibility for implementation and testing. I made the final technical decisions and checked the code against the requirements in `docs/`. I did not provide passwords, tokens or real personal data to AI tools.
 
-**Mistake AI made and how I found it:**
+**Mistakes made by AI and how I found them**
 
-During the preparation of an earlier AI-generated draft, the assistant included information from a different project in the description of `family_money` and overstated the amount of work performed by AI. I noticed the mistake by comparing the draft with my actual code changes, commits and responsibilities in this project. I corrected the description so that it reflects the work I actually completed and the supporting role AI played.
+During a later experiment with an additional API endpoint, ChatGPT suggested a file-editing command that inserted the literal characters `\n` into `app/routers/api.py` instead of creating a newline. Python reported a `SyntaxError` during test collection. I identified the problem using `py_compile` and `pytest`, corrected the malformed edit and reran the backend suite: 298 tests passed. After reviewing whether the experimental endpoint was necessary for my assigned work, I removed the unnecessary change rather than adding it to the project.
 
-**My responsibility:** I determined the scope of my work, selected the required changes, integrated them into the existing project and checked the resulting implementation. AI-generated suggestions and code were reviewed and adjusted before being included.
+**Verification and responsibility**
 
-**Verification:**
-- Backend tests: **298 passed**.
-- Frontend production build: successful (`npm.cmd run build`).
-- npm dependency audit: **0 vulnerabilities**.
-- Git working tree: clean after pushing the changes.
-- Pull request: [#25 — Security & Architecture](https://github.com/mnurai/family_money/pull/25).
-- Implementation commit: `1ff482b` — Add invitation integration and security improvements.
-- Documentation commit: `aaff017` — docs: clarify security AI usage.
+- Backend tests: 298 passed.
+- Frontend production build: successful.
+- npm dependency audit: 0 vulnerabilities.
+- PostgreSQL migrations V1–V5: applied successfully to the isolated local test database `fbt_test`.
+- Local API checks: health endpoint, registration, session cookie and authenticated `/auth/me`.
+- GitHub Actions: all four CI checks passed.
+- PR #25: invitation integration, HTTP security improvements, documentation and CI.
 
-**Remaining verification:** PostgreSQL migration V5 and invitation flows still need to be checked against the team's actual PostgreSQL environment. The frontend production build passed, but full manual integration testing remains separate.
-
-AI was used as an assistant during development, not as a replacement for my own implementation work, technical decisions or responsibility for the submitted changes.
+AI tools assisted with development and review, but I was responsible for understanding the requirements, deciding which suggestions to accept, integrating the changes and checking the final results.
 
 ### `gulyakrutaya` — Data & Database
 
