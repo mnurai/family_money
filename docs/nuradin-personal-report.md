@@ -1,132 +1,114 @@
-# Personal Contribution Report — Family Budget Tracker
+# Individual Contribution Report
 
 **Course:** Basics of Information Systems  
 **Student:** Nuradin Alinur  
 **Student ID:** 24B030309  
 **GitHub:** [@NuradinAlinurKBTU](https://github.com/NuradinAlinurKBTU)  
 **Assigned role:** Architecture & Security  
-**Project repository:** https://github.com/mnurai/family_money  
-**Main evidence:** [Pull Request #25 — Security & Architecture](https://github.com/mnurai/family_money/pull/25)  
-**Working branch:** `nuradin-architecture-security`  
-**Report date:** 4 December 2026
+**Project:** [Family Budget](https://github.com/mnurai/family_money)  
+**Main security pull request:** [PR #25 — Security & Architecture](https://github.com/mnurai/family_money/pull/25)  
+**Period covered:** 5 November – 4 December 2026
 
-## Executive summary
+## 1. Overview of my contribution
 
-My assigned area in the Family Budget Tracker project was backend architecture and security. My work focused on the structure of authentication and authorization, role-based access control, child account restrictions and spending limits, invitation integration, HTTP-level protection, and the documentation and automated checks needed to validate these parts.
+My assigned responsibility in the Family Budget project was **Architecture & Security**. My contribution started with the security and token design and continued through implementation of role-based access control, child account access restrictions, monthly spending limits, registration, authentication, account lock-out and session handling. Later, I contributed invitation integration and HTTP security improvements, updated security documentation and added continuous-integration checks.
 
-The most recent integration was submitted through PR #25. It adds invitation models, services and routes; integrates rate limiting and security headers into the FastAPI application; includes the PostgreSQL V5 invitation indexes; updates security and project documentation; adds invitation and HTTP-security tests; and adds CI checks for the backend test suite and frontend production build.
+My work was intended to support the project requirements, especially the requirements and business rules concerning authentication, authorization, family-data isolation and child access. The main areas were:
 
-I also verified the integration locally. The backend test suite completed with **298 passed**. The frontend production build completed successfully. Migrations V1–V5 were applied to an isolated local PostgreSQL database named `fbt_test`, and the V5 indexes were checked. A local API smoke test verified `/health`, registration, session-cookie issuance and authenticated `/auth/me`. These are local checks; they are not claims that the team's shared or production environment was deployed or tested.
+- defining and documenting the security architecture and token/session approach;
+- implementing the permission matrix in code and checking role/action combinations;
+- enforcing family scoping and parent-controlled access to children's accounts;
+- implementing the monthly spending limit for a child;
+- implementing registration, login, failed-login lock-out and time-limited sessions;
+- contributing invitation integration and HTTP security improvements;
+- documenting verification and adding backend/frontend CI checks.
 
-## 1. Project and assigned responsibility
+The individual commits below are linked directly to GitHub so that the work can be checked against the repository history.
 
-Family Budget Tracker is a family finance information system. It supports family accounts and transactions, budgets, savings goals, reports, notifications, an audit log and several user roles. The security model distinguishes family roles (`OWNER`, `ADULT`, `CHILD`) from the system administrator (`ADMIN`).
+## 2. Work completed across the project
 
-My assigned responsibility was **Architecture & Security**. According to the team's contribution table in `README.md`, this area includes the backend stack and architecture, the permission matrix as code, registration and login, failed-login lockout, sessions, child account access and spending limits, and the security architecture documentation.
+### 2.1 Architecture and security design — 5 November
 
-I did not claim ownership of the complete frontend, the database design, the Telegram bot, or the system-administrator interface. For example, the administrator screen for blocking users and creating reset links is a team feature that I exercised as part of the assigned demo scenario; it is not presented here as a feature I independently authored.
+**Evidence:** [`16cf165`](https://github.com/mnurai/family_money/commit/16cf165)
 
-## 2. Work completed
+I prepared architecture and security documentation covering the application's security design and token approach. The work was connected to NFR-01–NFR-07, FR-03 and FR-06. This established the design basis for later authentication, authorization and account-security implementation.
 
-### 2.1. Role-based permission model
+### 2.2 Permission matrix and role-based access control — 6 November
 
-The permission matrix is implemented in `app/services/permissions.py`. It centralizes allowed actions in the `ALLOWED` mapping and exposes helper checks such as `can()`, `can_use_account()` and `can_modify_transaction()`.
+**Evidence:** [`d32c53f`](https://github.com/mnurai/family_money/commit/d32c53f), [`e98c608`](https://github.com/mnurai/family_money/commit/e98c608)
 
-The role distinctions are important:
+I implemented the permission matrix as code and added tests for permission decisions. I then completed the matrix, addressed BR-11, added the administrator audit-log permission distinctions and updated the architecture documentation and technology-stack references.
 
-- `OWNER` can manage family membership, invitations, family accounts and family-level settings.
-- `ADULT` can perform normal family finance tasks, but some owner-only actions remain restricted.
-- `CHILD` can use only accounts shared with that child, cannot record transfers, and cannot see family-wide totals or family-level reports.
-- `ADMIN` is a system role for administrative account actions. It does not provide access to a family's balances or transactions.
+The matrix distinguishes the responsibilities of `OWNER`, `ADULT`, `CHILD` and `ADMIN`. It centralizes permission decisions instead of scattering role checks throughout route handlers. The implementation supports NFR-02 and the relevant family-access rules, including BR-10, BR-11 and BR-13.
 
-The matrix follows a deny-by-default rule: an unknown action is not present in `ALLOWED`, so `can()` returns `False`. Some permissions require a second object-level check. For example, `can_use_account()` ensures that a child's account is actually shared with that child. `can_modify_transaction()` restricts adults to their own transactions and denies changes by children and administrators.
+### 2.3 Parent-controlled access to children's accounts — 13 November
 
-The authenticated `Principal` is used as the source of user, family and role information. Request bodies are not trusted to choose another family or role. This supports family data isolation and the access-control requirements in `docs/02-stakeholders-and-users.md` and `docs/10-architecture-and-security.md`.
+**Evidence:** [`2685889`](https://github.com/mnurai/family_money/commit/2685889), [`0f83499`](https://github.com/mnurai/family_money/commit/0f83499), [`0401854`](https://github.com/mnurai/family_money/commit/0401854)
 
-### 2.2. Authentication, password handling and sessions
+I implemented parent control over which family accounts a child can access and added permission checks through the `require()` mechanism. I also refined `child_access.py` and clarified the purpose of the permission dependency in code comments.
 
-Authentication logic is implemented in `app/services/auth.py` and connected to the authentication routes. The implementation includes:
+The key rule is that a child must not automatically see every account in the family. Access depends on the accounts explicitly shared with that child. This work relates to FR-13, NFR-02 and BR-10.
 
-- email normalization and validation;
-- password validation (minimum length and a combination of letters and digits);
-- password hashing with Argon2id rather than storing plaintext passwords;
-- a generic error message for an unknown email or an incorrect password, reducing account enumeration;
-- a dummy password-hash verification when an email is not found, helping keep the work performed similar;
-- lockout after five unsuccessful password attempts for 15 minutes;
-- signed session tokens using HS256, with a 30-minute validity period and the signing secret supplied through the `SESSION_SECRET` environment variable;
-- rejection of blocked users at login and on subsequent authenticated requests.
+### 2.4 Monthly spending limit for a child — 20 November
 
-These controls implement the authentication and session requirements documented in `docs/10-architecture-and-security.md`, including NFR-01, NFR-05 and NFR-06.
+**Evidence:** [`218b4bd`](https://github.com/mnurai/family_money/commit/218b4bd)
 
-### 2.3. Child account access and spending limits
+I implemented a monthly spending limit that can be set by the Owner and checked when a child records an expense. This connects the family-role model to an actual financial restriction and supports FR-50 and the corresponding business rules.
 
-The child access logic applies restrictions at the account level, not only by hiding navigation elements. A child may see and use only accounts shared with their family membership. Child access to family totals and family-wide information is restricted. The permission model also prevents children from recording transfers and applies additional checks for shared accounts.
+### 2.5 Registration, login, lock-out and sessions — 20 November
 
-The child spending-limit functionality is represented by the child access and child limits services and the corresponding routes. The role matrix marks management of a child's monthly limit as an owner-only action (`manage_child_limit`). This aligns with the assigned security scope and the relevant functional and business rules, including BR-10 and the child-limit requirement.
+**Evidence:** [`225a95d`](https://github.com/mnurai/family_money/commit/225a95d)
 
-### 2.4. Invitation lifecycle integration — PR #25
+I implemented registration and login, handling for repeated failed login attempts, and 30-minute sessions. The lock-out behavior is triggered after five failed attempts. This work supports NFR-01, NFR-05 and NFR-06 and provides the authentication context used by protected application routes.
 
-A major part of PR #25 was integrating the invitation feature into the existing FastAPI application. The relevant files include:
+### 2.6 Invitation integration and HTTP security — 3 December
 
-- `app/models_invites.py` — invitation and notification data models;
-- `app/services/invitations.py` — invitation lifecycle and validation logic;
-- `app/routes_invitations.py` — API routes for creating, listing, accepting and declining invitations;
-- `app/main.py` — application-level router and middleware integration.
+**Evidence:** [PR #25](https://github.com/mnurai/family_money/pull/25), [`1ff482b`](https://github.com/mnurai/family_money/commit/1ff482b)
 
-The service supports creating an invitation and replacing an existing pending invitation, listing live pending invitations, accepting or declining an invitation, and handling expiration. Invitations are limited to the supported family roles (`ADULT` and `CHILD`) and are associated with the authenticated family owner. A token is returned once, while its hash is stored in the database. Acceptance checks the token, expiry and invited email. The lifecycle also writes audit information.
+I contributed invitation integration and security improvements in the existing application. This work extended the security-related backend implementation and was submitted as part of PR #25. PR #25 was subsequently merged into `main`.
 
-The invitation lifetime is seven days. Database row locks are used in critical invitation operations, and the PostgreSQL migration adds a partial unique index for a pending invitation per family and normalized email. This provides a final database-level guard against duplicate pending invitations, including concurrent requests. A second index supports lookups by family, status and expiry.
+### 2.7 Security documentation and verification — 3–4 December
 
-### 2.5. HTTP security and request protection — PR #25
+**Evidence:** [`aaff017`](https://github.com/mnurai/family_money/commit/aaff017), [`b731e69`](https://github.com/mnurai/family_money/commit/b731e69), [`448a3fa`](https://github.com/mnurai/family_money/commit/448a3fa)
 
-The PR adds `app/security_http.py` and integrates its middleware in `app/main.py`.
+I clarified and completed the disclosure of AI assistance and updated the security verification report. I documented which checks had been run and distinguished local verification from checks that would still need to be performed in the team's shared environment.
 
-The security-header middleware adds browser-facing protections including:
+### 2.8 Continuous integration — 4 December
 
-- `X-Content-Type-Options: nosniff`;
-- `X-Frame-Options: DENY`;
-- `Referrer-Policy: no-referrer`;
-- `Cache-Control: no-store`;
-- `Strict-Transport-Security` when secure-cookie mode is enabled.
+**Evidence:** [`2be378a`](https://github.com/mnurai/family_money/commit/2be378a)
 
-The rate-limiting middleware protects sensitive POST operations such as login, registration, password reset, invitation acceptance and invitation decline. The current in-process configuration uses a 60-second window and a default limit of 10 requests, with a `429` response and `Retry-After` information after the limit is reached.
+I added GitHub Actions checks for the backend test suite and frontend production build. The workflow runs on pull requests and pushes to the configured branches. The corresponding PR checks completed successfully.
 
-The proxy-related behavior is deliberately guarded by configuration. `TRUST_PROXY=1` should only be enabled when a trusted reverse proxy overwrites the forwarded client-IP header. For a multi-worker deployment, an in-process rate-limit counter would need a shared store such as Redis.
+### 2.9 Personal report update — 4 December
 
-### 2.6. Documentation, database migration and CI
+**Evidence:** [`7f7fb3e`](https://github.com/mnurai/family_money/commit/7f7fb3e)
 
-I updated the security architecture documentation and project documentation to record the invitation and HTTP-security behavior, verification results, implementation scope, AI usage and demo steps. The relevant documentation includes `docs/10-architecture-and-security.md`, `docs/nuradin-personal-report.md`, `docs/nuradin-demo-checklist.md`, `AI_USAGE.md`, and the relevant README files.
+I updated the repository's personal contribution report so that it reflected the broader history of my work rather than only the latest security pull request.
 
-The PostgreSQL migration `db/migrations/V5__pending_invitation_unique_index.sql` handles any older duplicate pending rows before creating the partial unique index and the family/status/expiry index.
+### 2.10 Integration activity
 
-I also added `.github/workflows/ci.yml` with separate backend and frontend jobs. The backend job installs Python dependencies and runs `python -m pytest -q`. The frontend job installs locked npm dependencies and runs the production build. GitHub showed four successful check results in the PR: the two jobs ran for both the push and pull-request events.
+**Evidence:** [Merge commit `7577650`](https://github.com/mnurai/family_money/commit/7577650)
 
-## 3. Two code examples
+The repository history also records my merge of PR #28, which integrated the traceability-status documentation branch. I list this separately as an integration/merge activity, not as original authorship of the document changes in that pull request.
 
-### Example 1 — Login lockout (`app/services/auth.py`)
+## 3. Two examples of code and design decisions
 
-```python
-MAX_FAILED_LOGINS = 5
-LOCK_MINUTES = 15
+### Example 1 — Centralized role-based permission matrix
 
-if not password_ok:
-    user.failed_login_count = (user.failed_login_count or 0) + 1
-    if user.failed_login_count >= MAX_FAILED_LOGINS:
-        user.locked_until = now + timedelta(minutes=LOCK_MINUTES)
-        user.failed_login_count = 0
-    db.commit()
-    raise HTTPException(status.HTTP_401_UNAUTHORIZED, MSG_BAD_LOGIN)
-```
+**File:** `app/services/permissions.py`  
+**Related requirements:** NFR-02, BR-10, BR-11, BR-13
 
-This code records unsuccessful login attempts. When the fifth failed attempt is reached, the account receives a 15-minute lock. The database commit happens before the error is returned, so the failed-attempt counter is not lost when the request ends. While the lock is active, even a correct password is refused. This is tied to NFR-06 in the security architecture.
-
-### Example 2 — Default-deny permission check (`app/services/permissions.py`)
+The permission matrix stores the allowed roles for each action in one place. A simplified excerpt from the implementation is:
 
 ```python
 ALLOWED = {
+    "create_family": {None},
+    "invite_member": {OWNER},
+    "remove_member": {OWNER},
+    "create_account": {OWNER, ADULT},
     "view_accounts": {OWNER, ADULT, CHILD},
-    "manage_budgets": {OWNER, ADULT},
-    "view_family_total": {OWNER, ADULT},
+    "manage_categories": {OWNER, ADULT},
+    "view_audit_log": {OWNER, ADMIN},
     "block_user": {ADMIN},
     "create_reset_link": {ADMIN},
 }
@@ -135,74 +117,55 @@ def can(role, action):
     return role in ALLOWED.get(action, set())
 ```
 
-The mapping is a central allow-list. The caller asks whether a role may perform an action; an unknown action produces an empty set and is therefore denied. This reduces scattered, inconsistent role checks. It is the code-level expression of the role matrix documented in section 3.2 of `docs/10-architecture-and-security.md` and supports NFR-02. Object-specific restrictions still require additional checks, such as `can_use_account()` for a child.
+This design makes authorization rules explicit and centrally reviewable. Unknown actions are denied because `ALLOWED.get(action, set())` returns an empty set. The matrix also separates family roles from system-administrator actions. For example, `ADMIN` may block accounts and create reset links, while family financial access is governed by family-role permissions. This reduces the risk of inconsistent role checks across endpoints.
+
+### Example 2 — Family scope derived from the authenticated principal
+
+**File:** `app/services/accounts.py`  
+**Related requirement:** NFR-03
+
+The service derives the family identifier from the authenticated `Principal` and refuses the operation when the user has no family:
+
+```python
+def _family_id(principal: Principal) -> int:
+    """NFR-03: everything below is scoped to the principal's family. No family -> 403."""
+    if principal.family_id is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, MSG_FORBIDDEN)
+    return principal.family_id
+```
+
+This is an important security boundary. The service does not accept a `family_id` supplied by the browser as the authority for which family's records to access. Instead, the family scope comes from the server-side authenticated principal. If the principal has no family, the service rejects the request with HTTP 403. This helps prevent a user from changing a request parameter to access another family's accounts.
 
 ## 4. Testing and verification
 
-The following checks were performed and their scope is recorded explicitly.
+The following checks were performed during development. They are reported with their actual scope so that local test results are not confused with checks against the team's shared environment.
 
-| Check | Result | Scope |
+| Check | Result | Scope / note |
 |---|---|---|
-| `python -m pytest -q` | **298 passed**, 1 Starlette deprecation warning | Local backend unit/API test suite; SQLite test setup |
-| `python -m py_compile app/routers/api.py app/services/categories.py` during debugging | Passed after correction | Temporary experiment only; the categories experiment was later fully reverted and is not part of PR #25 |
-| `npm.cmd run build` | Successful | Frontend TypeScript/Vite production build |
-| `npm audit` | 0 vulnerabilities reported | Installed frontend dependencies at the time of the check |
-| GitHub Actions | 4/4 checks passed in the PR UI | Backend tests and frontend build for push and pull-request events |
-| PostgreSQL migrations V1–V5 | Completed successfully | Isolated local PostgreSQL database `fbt_test`, not the team's shared database |
-| V5 indexes | Both expected indexes found | `uq_invitations_pending_family_email` and `idx_invitations_family_status_expiry` in `fbt_test` |
-| Local API smoke test | `/health`, registration, session cookie and authenticated `/auth/me` checked | Local Uvicorn process and isolated test database |
-| HTTP response headers | Expected security headers observed | Local HTTP response inspection |
+| Backend automated tests | `298 passed` | Local run on 4 December 2026; one Starlette deprecation warning was reported. |
+| Frontend production build | Passed | `npm.cmd run build` completed successfully. |
+| Dependency audit | `0 vulnerabilities` | Reported after frontend dependency installation/audit. |
+| GitHub Actions | `4/4` checks passed | Backend tests and frontend build ran for push and pull-request events on PR #25. |
+| PostgreSQL migrations V1–V5 | Completed | Applied to the isolated local test database `fbt_test`; this does not claim the team's shared database was migrated. |
+| Invitation indexes | Verified | The pending-invitation unique index and family/status/expiry index were present in `fbt_test`. |
+| Local API checks | Passed | Checked `/health`, registration, session-cookie issuance and authenticated `/auth/me` against the locally running backend. |
+| Child demo scenario | Checked in browser | Signed in as the demo child and confirmed that the dashboard displayed the child's own pocket-money account rather than the family total. The `br10` automated test also checks shared-account visibility, absence of family-total access and refusal of child transfers. |
+| Administrator demo scenario | Demonstrated in browser | Signed in as the system administrator and completed the assigned block/unblock and password-reset-link demonstration. These are team application features; I do not claim sole authorship of the administrator panel. |
 
-The isolated PostgreSQL test database was created for verification. Migrations V1–V5 were applied there and the V5 indexes were inspected. This does not mean that V5 was applied to the team's shared or deployed database. The cleanup statement affected zero rows in the current test data; this only means no duplicate pending invitations were present in that dataset.
+The frontend currently uses the browser-based `demoApi` for the demonstration screens. The backend API and its session/security behavior were tested separately. Therefore, the browser demo should not be described as a complete live integration of every frontend screen with FastAPI.
 
-I also separately ran the frontend demo in the browser. The web frontend currently uses the in-browser `demoApi` and local demo storage; it is not yet connected to the FastAPI backend. Therefore, browser demonstration results and backend API test results are separate forms of verification and should not be described as one end-to-end production integration test.
+## 5. Use of AI tools
 
-As part of the assigned demo, I checked the Child account view and the system-administrator scenarios. The Child view showed only the child's pocket-money account and did not show the family total. I also exercised the team's administrator screen for blocking and unblocking a demo user and creating/opening a one-time password-reset link. These steps verify the demo behavior; they do not change the ownership of the administrator UI implementation.
+I used **Claude (Anthropic)** during earlier development work in November and **ChatGPT (OpenAI)** during later development, verification and documentation work. The tools assisted with reviewing designs and code, checking requirements, identifying possible omissions and edge cases, suggesting small Python snippets and test ideas, debugging and organizing documentation.
 
-## 5. Use of AI and my verification responsibility
+AI output was treated as a draft. I remained responsible for deciding which suggestions were appropriate, integrating accepted changes, checking them against the project requirements and running tests. I did not provide passwords, tokens or real personal data to AI tools.
 
-I used ChatGPT (OpenAI) as a supporting tool for understanding the existing codebase, reviewing requirements and repository structure, proposing implementation approaches, debugging errors, drafting tests and preparing security documentation. I reviewed the suggestions against the actual project files and requirements, ran the tests and decided which changes should remain in scope.
+### A concrete AI mistake and how I found it
 
-AI was not used to make the final decisions about project scope, the security rules, the role model or whether an implementation was acceptable. Those decisions and the responsibility for checking the result remained mine.
+During a later experiment with an additional API endpoint, a ChatGPT-provided file-editing command inserted the literal characters `\n` into `app/routers/api.py` instead of creating a newline. Python reported a `SyntaxError` during test collection. I identified the problem by running `py_compile` and `pytest`, corrected the malformed edit, and reran the backend suite, which reported 298 passing tests. After evaluating whether that experimental endpoint was required for my assigned work, I removed the unnecessary change rather than including it in the project.
 
-**One concrete AI mistake and how I found it:** during an unrelated experiment with a new category endpoint, an AI-generated PowerShell/Python editing command wrote the literal characters `\n` at the end of `app/routers/api.py` instead of a real newline. Running `python -m pytest -q` exposed a `SyntaxError` during test collection, pointing to the end of that file. I used the error output to identify the exact problem, removed the two stray characters, ran `py_compile`, and reran the full test suite successfully (298 passed). I then decided that the extra category endpoint was outside the project's immediate submission task and reverted the experiment. It is not included in PR #25. This illustrates why generated code and commands must be reviewed and tested rather than accepted automatically.
+## 6. Summary
 
-## 6. Pull request and commit evidence
+My contribution covered the security architecture and its implementation over the project period, not only PR #25. The Git history shows 14 individual commits authored under my GitHub email between 5 November and 4 December 2026, plus a separate merge commit for PR #28. The main technical outcomes were the documented security design, centralized permission matrix, parent-controlled child account access, child spending limits, authentication and session handling, invitation/security integration and CI checks.
 
-All five commits below were pushed to my branch and included in the existing PR #25. I did not create a duplicate pull request.
-
-| Commit | Message | Evidence |
-|---|---|---|
-| `1ff482b` | Add invitation integration and security improvements | [Commit](https://github.com/mnurai/family_money/commit/1ff482b) |
-| `aaff017` | docs: clarify security AI usage | [Commit](https://github.com/mnurai/family_money/commit/aaff017) |
-| `b731e69` | docs: complete security AI usage disclosure | [Commit](https://github.com/mnurai/family_money/commit/b731e69) |
-| `448a3fa` | docs: update security verification report | [Commit](https://github.com/mnurai/family_money/commit/448a3fa) |
-| `2be378a` | ci: add backend and frontend checks | [Commit](https://github.com/mnurai/family_money/commit/2be378a) |
-
-**Pull request:** [#25 — feat(security): integrate invitations, access control and HTTP security](https://github.com/mnurai/family_money/pull/25). At the time of preparing this report, PR #25 remained open and was awaiting the requested teammate review. The five commits were already pushed and the CI checks had passed; the PR had not yet been merged.
-
-## 7. Remaining limitations and follow-up items
-
-The work was verified locally, but several deployment-level items remain outside the checks recorded above:
-
-1. Apply and verify migration V5 in the team's shared PostgreSQL environment.
-2. Configure the reverse proxy correctly before enabling `TRUST_PROXY=1`.
-3. Use a shared rate-limit store such as Redis if multiple API worker processes are deployed.
-4. Decide how acceptance of the privacy notice is persisted (`privacy_accepted_at`, NFR-07).
-5. Connect the browser frontend to the FastAPI backend and then run separate end-to-end integration tests.
-6. Complete the teammate review and merge PR #25.
-
-## Conclusion
-
-My individual contribution focused on making the Family Budget Tracker's backend security model explicit, enforceable and testable. I worked on role-based access rules, authentication and session protections, child access restrictions and spending limits, invitation lifecycle integration, HTTP request protections, related PostgreSQL constraints, automated tests, CI and security documentation. I verified the available local implementation and recorded the limits of that verification rather than claiming that the shared deployment had been tested.
-
-## References
-
-- [Project repository](https://github.com/mnurai/family_money)
-- [PR #25](https://github.com/mnurai/family_money/pull/25)
-- [`app/services/auth.py`](https://github.com/mnurai/family_money/blob/nuradin-architecture-security/app/services/auth.py)
-- [`app/services/permissions.py`](https://github.com/mnurai/family_money/blob/nuradin-architecture-security/app/services/permissions.py)
-- [`app/services/invitations.py`](https://github.com/mnurai/family_money/blob/nuradin-architecture-security/app/services/invitations.py)
-- [`app/security_http.py`](https://github.com/mnurai/family_money/blob/nuradin-architecture-security/app/security_http.py)
-- [`db/migrations/V5__pending_invitation_unique_index.sql`](https://github.com/mnurai/family_money/blob/nuradin-architecture-security/db/migrations/V5__pending_invitation_unique_index.sql)
-- [`docs/10-architecture-and-security.md`](https://github.com/mnurai/family_money/blob/nuradin-architecture-security/docs/10-architecture-and-security.md)
+The strongest evidence is the linked commit history, the implementation files under `app/`, the corresponding requirements in `docs/`, the passing test and CI results, and the merged security pull request.
