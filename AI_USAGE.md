@@ -87,3 +87,37 @@ During the preparation of an earlier AI-generated draft, the assistant included 
 **Remaining verification:** PostgreSQL migration V5 and invitation flows still need to be checked against the team's actual PostgreSQL environment. The frontend production build passed, but full manual integration testing remains separate.
 
 AI was used as an assistant during development, not as a replacement for my own implementation work, technical decisions or responsibility for the submitted changes.
+
+### `gulyakrutaya` — Data & Database
+
+| Work | PR | What AI did | What I decided, checked or fixed |
+|---|---|---|---|
+| Moved the database script from MySQL to PostgreSQL (V1, V3) | #9, #13 | Helped with syntax that is different in MySQL and PostgreSQL, for example `AUTO_INCREMENT` → `SERIAL`, `DATETIME` → `TIMESTAMPTZ` | I wrote the first version myself, in MySQL. I checked every line after the move and compared it with the requirements in `docs/` (including `07-data-dictionary.md`) |
+| Fixed the id counters after the seed data (V2) | #9, #13 | AI was not used | I found the problem myself: new users got id 1 again. I understood that the seed data sets ids by hand and the counters do not move, and I wrote V2 with `setval()` |
+| Ran the project on my computer and tested the database connection (no PR) | — | Claude gave step-by-step commands: starting the backend, setting `DATABASE_URL` and `SESSION_SECRET`, and help with Git errors | I ran every step myself. I checked in pgAdmin that new users really are saved in the database |
+
+AI was not used for: the table structure, the relations and the database rules (ENUM types, CHECK constraints). I made them myself from the documents in `docs/`. AI helped only with PostgreSQL syntax.
+
+### `kairat092006-cmd` — Testing, Analytics & Integration
+
+TODO: tools, what for, what you checked or changed.
+
+
+### `azizamyrzakhanova24` (24B031912) — Application & Development (Backend)
+
+I used **AI (Claude / ChatGPT)** during the development of the backend API, transaction business logic, and server integration. The table lists my core contributions and where AI was involved.
+
+**Where AI was used**
+
+| Work | Pull request | What the AI did | What I decided, checked or changed |
+|---|---|---|---|
+| FastAPI endpoints for accounts and transactions (`app/routers/api.py`) | #4 | Wrote basic CRUD templates for account and transaction routes | Modified the endpoints to enforce NFR-03, ensuring users only access data belonging to their own family group |
+| Transaction business logic (`app/services/transactions.py`) | #4 | Proposed standard database queries for updating balances | Manually implemented rules BR-03 – BR-10 and BR-12 so that transfers between accounts update both balances atomically and are not counted as expenses |
+| CORS configuration and frontend-backend integration (`app/main.py`, `httpApi.ts`) | — | Provided setup snippets for `CORSMiddleware` and `fetch` authorization headers | Configured middleware to connect the live Render backend with the frontend and verified preflight `OPTIONS` requests and headers in Safari Network tools |
+
+**What AI was not used for:** manual testing of the API endpoints via Swagger UI (`/docs`), verifying mathematical accuracy of balance updates in the database, and debugging CORS and network requests in browser developer tools.
+
+**Mistakes the AI made and how I found them**
+
+1. **Treating transfers as expenses.** The AI's initial CRUD logic treated an internal transfer as two disconnected operations (one withdrawal and one deposit), which distorted family expense statistics. I rewrote it as a single transfer operation that updates both account balances without recording an expense (BR-12).
+2. **Generic authentication blocks.** The AI suggested blocking unauthorized requests with a rigid dependency that caused server-side errors and CORS failures in the browser. I adapted it to our permission and session flow so the frontend cleanly receives a `401 Unauthorized` response.
