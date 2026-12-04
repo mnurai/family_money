@@ -105,6 +105,8 @@ Work	PR	What the AI did	What I decided, checked or fixed
 Telegram alert bot (bot/alerts.py, bot setup, link code, tests tests/test_bot_alerts.py)	no PR, commit 6807652 (19 Nov)	Claude (claude.ai chat) wrote the bot code: the alert rules (transaction over 50 000 ₸, low balance), linking a chat with a one-time code, and the tests.	I defined what the bot must do. I created the bot with @BotFather, installed and ran it on my own Mac, and sent every error from the terminal back to Claude until the bot connected to Telegram.
 Test cases TC-01 … TC-39 and TC-N01 … TC-N20 (docs/11-test-plan-and-test-cases.md), the worked example as the first automated test, statuses in docs/08	no PR, commit af5feaa (6 Nov)	Claude drafted the test cases from documents 01–10 at my request.	I asked for the test cases to fill the IDs reserved in doc 08, and I committed the result. Later I marked FR-03 and FR-39 as passed in doc 08 after the admin-panel tests passed.
 
+BOT TOKEN : 9252434414:AAGg4VuXKIPdCjYw9R08bzw8h3_SrROxpmQ
+
 What I did without AI: creating the bot account in Telegram, keeping the token in a local .env file, installing the packages, running the bot on my own computer, reading the errors, and presenting the work. The decisions about what the bot should do were mine.
 
 An AI mistake and how I found it: the first version of the bot did not answer on my Mac. The terminal printed getUpdates failed: URLError every few seconds. I sent the logs to Claude. The cause was that Python on macOS had no trusted SSL certificates, and the bot used a client without them. Claude changed the client to use the certifi certificates and to show the real reason of an error. After that the bot started without warnings.
