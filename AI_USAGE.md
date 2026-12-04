@@ -17,7 +17,7 @@ How the team used AI tools in this project, for what, and what we checked or cha
 | Tool | Who used it | Used for |
 |---|---|---|
 | Claude Code (Anthropic), in the terminal and the desktop app | `mnurai` | Web app code and tests, documentation drafts, reviewing pull requests, repository clean-up (details below) |
-| ChatGPT (OpenAI), this conversation | `NuradinAlinurKBTU` | Development assistance, code suggestions, debugging support and documentation drafting for Security & Architecture tasks. |
+| ChatGPT (OpenAI) | `NuradinAlinurKBTU` | Development assistance, code suggestions, debugging support and documentation drafting for Security & Architecture tasks. |
 
 ## By member
 
@@ -43,7 +43,7 @@ I used **Claude Code** in several sessions on 6, 13 – 20 and 30 November and o
 | Review points on Aziza's API and Nuradin's child spending limit | #11, #15 (30 Nov) | Fixed the review points in my name (cookie auth on accounts and transactions; child limit) and documented FR-50, BR-36, US-33 (v1.9) | Merged after the backend tests passed |
 | Admin panel: block / unblock users, password-reset links (FR-03, FR-39) | #21 (3 Dec) | Wrote the API, the admin screen, the reset page, the translations and the tests from UC-12, US-20 and doc 11 | 263 backend tests pass (23 new); I checked block, unblock and a reset link in the browser in English and Russian. Three decisions the docs did not cover were written into docs 04, 05 and 07 |
 | Demo-data bug: a test failed on the 1st – 4th of each month | #23 (3 Dec) | Found the cause and fixed the seed; added a test with a fixed date | The new test fails on the old code and passes on the fix; 57 of 57 frontend tests pass |
-| End-term documents: README, aim and objectives, competitors and SWOT, this file, `seed/`, `.env.example` | #22 (3 Dec) | Drafted them from docs 01 – 03, the code, git history and my session history | I gave the team data (IDs, lecture time, team number); every FR / NFR / BR ID was checked against doc 03. Competitor features still to be re-checked on the official sites |
+| End-term documents: README, aim and objectives, competitors and SWOT, this file, `seed/`, `.env.example` | #22 (3 Dec) | Drafted them from docs 01 – 03, the code, git history and my session history | I gave the team data (IDs, lecture time, team number); every FR / NFR / BR ID was checked against doc 03. Competitor features re-checked on the official sites on 4 December |
 | Removing Claude from the contributor list | — (3 Dec) | Rewrote the messages of 4 commits on `main` to remove "Co-Authored-By: Claude" and cleaned 4 PR descriptions. File contents did not change | I asked for it. This file is where the AI work is disclosed instead |
 
 **What AI was not used for:** choosing what to build and in which order, the decisions D-1 – D-4, the choice of gamification features, which review comments to post and which pull requests to approve. The first requirements documents and diagrams (#1, #3) were written without any AI tool.

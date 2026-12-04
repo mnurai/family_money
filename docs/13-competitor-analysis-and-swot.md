@@ -5,10 +5,10 @@
 | **Project** | Family Budget Tracker (FBT) |
 | **Course** | Basics of Information Systems |
 | **Document owner** | Nuray Mukhambet — Systems Analysis & Requirements |
-| **Version** | 1.0 (draft) |
-| **Date** | 2026-12-03 |
+| **Version** | 1.1 |
+| **Date** | 2026-12-04 |
 
-> **Before submission:** competitor features and prices change often. Each row below describes the product in general terms; re-check the details on the official sites and update the "Checked on" date.
+> Competitor features and prices change often. The details below were re-checked on the official sites on the date given under the table.
 
 ## 1. What families use today
 
@@ -22,7 +22,7 @@ Our target user is a family in Kazakhstan (personas in doc 02 §4): several memb
 | **Shared-wallet apps** (e.g. Spendee) | Expense trackers where several people can use one wallet | Shared wallets, budgets, bank sync in some countries | Shared wallet means shared rights: no Owner / Adult / Child permissions. Child features and Kazakh interface are missing |
 | **Budgeting methods apps** (e.g. YNAB) | Subscription apps built on a budgeting method ("give every unit of money a job") | Strong budgeting discipline, can be shared by a household | Paid subscription, English interface, method takes time to learn; not adapted to KZT habits or to children |
 
-Checked on: 2026-12-03 (general features only, see the note above).
+Checked on: 2026-12-04, on the official sites (Nuray Mukhambet).
 
 ## 2. Comparison on the features that matter for us
 
