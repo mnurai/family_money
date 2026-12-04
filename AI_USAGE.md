@@ -100,19 +100,18 @@ AI was not used for: the table structure, the relations and the database rules (
 
 ### `kairat092006-cmd` — Testing, Analytics & Integration
 
-| Telegram-бот оповещений (`bot/alerts.py`): крупная операция больше 50 000 ₸ и низкий баланс | #[НОМЕР] | Claude написал код бота: правила оповещений, привязку чата одноразовым кодом, хранение настроек и тесты `tests/test_bot_alerts.py` | Я поставил задачу (простой бот: оповещать о низком балансе и операциях больше 50 000 тенге), создал бота в @BotFather, запускал бота на своём Mac и присылал Claude ошибки из терминала, пока бот не подключился к Telegram. [Допиши: запускал ли ты `python -m pytest tests/test_bot_alerts.py` и какой был результат] |
-| Меню бота (TRANSFER, CHECK BALANCE, AUTHORIZE, INFO) и страница «Telegram» на сайте | #[НОМЕР] | написал меню с кнопками, вход по одноразовому коду, журнал действий бота, небольшой сервис для сайта и страницу на React | Я определил, какие кнопки нужны и что действия бота должны быть видны на сайте. [Допиши, что ты реально проверил вручную: например, перевод через бота, оповещение, страницу на сайте] |
-| Тест-кейсы TC-01…TC-39 и TC-N01…TC-N20 (`docs/11`), пример из doc 06 как первый автотест, статусы в `docs/08` | #[НОМЕР] | Claude составил черновик тест-кейсов по документам 01–10 по моему запросу | [Допиши, что ты проверил и поправил в тест-кейсах, и что запускал] |
+kairat092006-cmd (24B031729) — Testing, Analytics & Integration
+Work	PR	What the AI did	What I decided, checked or fixed
+Telegram alert bot (bot/alerts.py, bot setup, link code, tests tests/test_bot_alerts.py)	no PR, commit 6807652 (19 Nov)	Claude (claude.ai chat) wrote the bot code: the alert rules (transaction over 50 000 ₸, low balance), linking a chat with a one-time code, and the tests.	I defined what the bot must do. I created the bot with @BotFather, installed and ran it on my own Mac, and sent every error from the terminal back to Claude until the bot connected to Telegram.
+Test cases TC-01 … TC-39 and TC-N01 … TC-N20 (docs/11-test-plan-and-test-cases.md), the worked example as the first automated test, statuses in docs/08	no PR, commit af5feaa (6 Nov)	Claude drafted the test cases from documents 01–10 at my request.	I asked for the test cases to fill the IDs reserved in doc 08, and I committed the result. Later I marked FR-03 and FR-39 as passed in doc 08 after the admin-panel tests passed.
 
-Для чего AI не использовался: помощь с написанием бота и решения по функцианалу
+What I did without AI: creating the bot account in Telegram, keeping the token in a local .env file, installing the packages, running the bot on my own computer, reading the errors, and presenting the work. The decisions about what the bot should do were mine.
 
+An AI mistake and how I found it: the first version of the bot did not answer on my Mac. The terminal printed getUpdates failed: URLError every few seconds. I sent the logs to Claude. The cause was that Python on macOS had no trusted SSL certificates, and the bot used a client without them. Claude changed the client to use the certifi certificates and to show the real reason of an error. After that the bot started without warnings.
 
-Ошибка AI и как я её нашёл: первая версия бота не отвечала на моём Mac. В терминале каждые 5 секунд появлялась строка `getUpdates failed: URLError`. Я прислал логи Claude. Причина была в том, что у Python на macOS нет доверенных SSL-сертификатов, а бот использовал стандартный клиент без них. Claude исправил код (добавил пакет `certifi` в клиент Telegram и стал показывать настоящую причину ошибки в сообщении). После этого бот запустился без предупреждений.
+Row for the "Tools" table at the top of the file (match the table's own columns):
 
-**Строка для таблицы «Tools» вверху файла:**
-
-| Claude (claude.ai, чат) | код Telegram-бота и тестов к нему, черновик тест-кейсов, объяснения команд для запуска |
-
+| Claude (claude.ai chat) | Code of the Telegram bot and its tests, draft of the test cases, commands for running and fixing the bot |
 
 ### `azizamyrzakhanova24` (24B031912) — Application & Development (Backend)
 
